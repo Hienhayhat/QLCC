@@ -1,0 +1,17 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: qlcc-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+      MSSQL_SA_PASSWORD: "${QLCC_SA_PASSWORD:-Qlcc@Sql2024!}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - qlcc_sqlserver_data:/var/opt/mssql
+      - ./backups:/var/opt/mssql/backup
+    restart: unless-stopped
+
+volumes:
+  qlcc_sqlserver_data:

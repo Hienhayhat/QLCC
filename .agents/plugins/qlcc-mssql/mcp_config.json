@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "qlcc-sqlserver": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-mssql"
+      ],
+      "env": {
+        "MSSQL_SERVER": "localhost\\SQLEXPRESS",
+        "MSSQL_DATABASE": "ApartmentManagerDB",
+        "MSSQL_TRUST_SERVER_CERTIFICATE": "true",
+        "MSSQL_INTEGRATED_SECURITY": "true"
+      }
+    }
+  }
+}

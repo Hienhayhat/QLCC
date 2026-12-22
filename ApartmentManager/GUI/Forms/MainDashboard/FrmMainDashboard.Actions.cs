@@ -316,7 +316,10 @@ public partial class FrmMainDashboard
         var menu = new ContextMenuStrip
         {
             ShowImageMargin = false,
-            Font = new Font("Segoe UI", 9.2f, FontStyle.Regular)
+            BackColor = Color.White,
+            Padding = new Padding(4, 6, 4, 6),
+            Font = new Font("Segoe UI", 9.4f, FontStyle.Regular),
+            Renderer = new ModernMenuRenderer()
         };
         _quickActionMenu = menu;
         _quickActionMenuKey = menuKey;
@@ -324,7 +327,14 @@ public partial class FrmMainDashboard
 
         foreach (var (text, handler) in items)
         {
-            var item = new ToolStripMenuItem(text);
+            var item = new ToolStripMenuItem(text)
+            {
+                Padding = new Padding(8, 5, 16, 5),
+                ForeColor = text.Contains("Đăng xuất", StringComparison.OrdinalIgnoreCase) ||
+                            text.Contains("Thoát", StringComparison.OrdinalIgnoreCase)
+                    ? ModernUi.Red
+                    : ModernUi.Text
+            };
             item.Click += (_, _) =>
             {
                 if (IsDisposed)
@@ -352,7 +362,42 @@ public partial class FrmMainDashboard
                 _quickActionAnchor = null;
             }
         };
-        menu.Show(anchor, new Point(0, anchor.Height));
+        var offset = string.Equals(menuKey, "account", StringComparison.Ordinal)
+            ? new Point(-18, anchor.Height + 22)
+            : new Point(0, anchor.Height + 4);
+        menu.Show(anchor, offset);
+    }
+
+    private sealed class ModernMenuRenderer : ToolStripProfessionalRenderer
+    {
+        protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
+        {
+            using var pen = new Pen(ModernUi.Border);
+            e.Graphics.DrawRectangle(pen, 0, 0, e.AffectedBounds.Width - 1, e.AffectedBounds.Height - 1);
+        }
+
+        protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
+        {
+            var rect = new Rectangle(4, 1, e.Item.Width - 8, e.Item.Height - 2);
+            if (e.Item.Selected)
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using var path = new GraphicsPath();
+                int d = 12;
+                path.AddArc(rect.X, rect.Y, d, d, 180, 90);
+                path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
+                path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90);
+                path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90);
+                path.CloseFigure();
+                using var brush = new SolidBrush(ModernUi.LightBlue);
+                e.Graphics.FillPath(brush, path);
+            }
+            else
+            {
+                using var brush = new SolidBrush(Color.White);
+                e.Graphics.FillRectangle(brush, e.Item.ContentRectangle);
+            }
+        }
     }
 
     private void OpenManagementDialog<T>() where T : Form, new()
@@ -461,8 +506,13 @@ public partial class FrmMainDashboard
 
     private void RunDatabaseBackup()
     {
-        if (!RequirePermission(PermissionSystemConfiguration, "backup dữ liệu"))
+        if (!IsAdminRole || !RequirePermission(PermissionSystemConfiguration, "backup dữ liệu"))
         {
+            MessageBox.Show(this,
+                "Chỉ tài khoản Admin / Super Admin mới có quyền sao lưu & khôi phục CSDL.",
+                "Phân quyền",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
             return;
         }
 
@@ -476,57 +526,195 @@ public partial class FrmMainDashboard
             return;
         }
 
-        try
+        var result = DatabaseBackupService.BackupDatabase(_session?.UserID, isAutoBackup: false);
+        MessageBox.Show(this,
+            result.Message,
+            result.Success ? "Sao lưu CSDL thành công" : "Sao lưu CSDL thất bại",
+            MessageBoxButtons.OK,
+            result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Error);
+
+        if (result.Success)
         {
-            var configs = GetSystemConfigs();
-            using var connection = DatabaseHelper.CreateConnection();
-            var builder = new SqlConnectionStringBuilder(connection.ConnectionString);
-            if (string.IsNullOrWhiteSpace(builder.InitialCatalog))
-            {
-                throw new InvalidOperationException("Không xác định được tên cơ sở dữ liệu để sao lưu.");
-            }
-
-            string backupDirectory = ResolveBackupDirectory(ConfigValue(configs, "BackupPath", ".\\backups"));
-            Directory.CreateDirectory(backupDirectory);
-
-            string safeDatabaseName = new string(builder.InitialCatalog.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch).ToArray());
-            string backupFilePath = Path.Combine(backupDirectory, $"{safeDatabaseName}_{DateTime.Now:yyyyMMdd_HHmmss}.bak");
-
-            using var command = connection.CreateCommand();
-            command.CommandTimeout = 0;
-            command.CommandText = @"
-DECLARE @sql nvarchar(max) =
-    N'BACKUP DATABASE ' + QUOTENAME(@DatabaseName) +
-    N' TO DISK = N''' + REPLACE(@BackupPath, '''', '''''') + N''' WITH COPY_ONLY, INIT';
-EXEC (@sql);";
-            command.Parameters.AddWithValue("@DatabaseName", builder.InitialCatalog);
-            command.Parameters.AddWithValue("@BackupPath", backupFilePath);
-
-            connection.Open();
-            command.ExecuteNonQuery();
-
-            string backupTime = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
-            UpsertSystemConfig("LastBackupAt", backupTime, "Thời điểm backup dữ liệu gần nhất");
-            UpsertSystemConfig("BackupPath", backupDirectory, "Thư mục chứa các bản sao lưu");
-
-            AuditLogDAL.LogAction(_session?.UserID, "DatabaseBackup", "SystemConfig", description: $"Created backup: {backupFilePath}");
-
-            MessageBox.Show(this,
-                $"Đã sao lưu dữ liệu thành công:\n{backupFilePath}",
-                "Backup",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-
             ReloadCurrentPage();
         }
-        catch (Exception ex)
+    }
+
+    private void ShowDatabaseRestoreDialog()
+    {
+        if (!IsAdminRole || !RequirePermission(PermissionSystemConfiguration, "khôi phục dữ liệu"))
         {
             MessageBox.Show(this,
-                $"Backup thất bại:\n{ex.Message}",
-                "Backup",
+                "Chỉ tài khoản Admin / Super Admin mới được phép khôi phục cơ sở dữ liệu.",
+                "Phân quyền",
                 MessageBoxButtons.OK,
-                MessageBoxIcon.Error);
+                MessageBoxIcon.Warning);
+            return;
         }
+
+        var history = DatabaseBackupService.ListBackupHistory();
+        using var dialog = new Form
+        {
+            Text = "Khôi phục cơ sở dữ liệu (.bak) — Chỉ dành cho Admin",
+            Size = new Size(760, 440),
+            StartPosition = FormStartPosition.CenterParent,
+            BackColor = ModernUi.Surface,
+            Font = ModernUi.Font(9.2f)
+        };
+
+        var warnLbl = ModernUi.Label(
+            "⚠ Cảnh báo: Khôi phục sẽ chuyển CSDL sang SINGLE_USER, ghi đè dữ liệu hiện tại (WITH REPLACE) và đưa lại MULTI_USER.",
+            8.8f, FontStyle.Bold, ModernUi.Red);
+        warnLbl.SetBounds(16, 12, 710, 24);
+        dialog.Controls.Add(warnLbl);
+
+        var grid = ModernUi.Grid();
+        grid.SetBounds(16, 42, 710, 290);
+        grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Thời gian sao lưu", FillWeight = 115 });
+        grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Đường dẫn file (.bak)", FillWeight = 290 });
+        grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Dung lượng", FillWeight = 80 });
+        grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Loại", FillWeight = 65 });
+
+        foreach (var item in history)
+        {
+            int idx = grid.Rows.Add(item.BackupDate.ToString("dd/MM/yyyy HH:mm:ss"), item.FilePath, $"{item.SizeMB:N2} MB", item.BackupType);
+            grid.Rows[idx].Tag = item;
+        }
+        dialog.Controls.Add(grid);
+
+        var restoreBtn = ModernUi.Button("↺ Khôi phục bản chọn", ModernUi.Red, 170, 36);
+        restoreBtn.Location = new Point(448, 346);
+        restoreBtn.Enabled = history.Count > 0;
+        restoreBtn.Click += (_, _) =>
+        {
+            if (grid.CurrentRow?.Tag is not BackupHistoryItem selected)
+            {
+                MessageBox.Show(dialog, "Vui lòng chọn một bản sao lưu.", "Khôi phục", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var confirm = MessageBox.Show(dialog,
+                $"Bạn có chắc chắn muốn KHÔI PHỤC CSDL từ file:\n{selected.FilePath}\n\nToàn bộ thay đổi sau {selected.BackupDate:dd/MM/yyyy HH:mm:ss} sẽ bị ghi đè!",
+                "Xác nhận khôi phục CSDL",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (confirm != DialogResult.Yes)
+            {
+                return;
+            }
+
+            var res = DatabaseBackupService.RestoreDatabase(selected.FilePath, _session?.UserID);
+            MessageBox.Show(dialog, res.Message, "Khôi phục CSDL", MessageBoxButtons.OK,
+                res.Success ? MessageBoxIcon.Information : MessageBoxIcon.Error);
+            if (res.Success)
+            {
+                dialog.Close();
+                ReloadCurrentPage();
+            }
+        };
+        dialog.Controls.Add(restoreBtn);
+
+        var closeBtn = ModernUi.OutlineButton("Đóng", 96, 36);
+        closeBtn.Location = new Point(628, 346);
+        closeBtn.Click += (_, _) => dialog.Close();
+        dialog.Controls.Add(closeBtn);
+
+        dialog.ShowDialog(this);
+    }
+
+    private void ShowSmtpConfigDialog()
+    {
+        if (!IsAdminRole || !RequirePermission(PermissionSystemConfiguration, "cấu hình SMTP"))
+        {
+            return;
+        }
+
+        var settings = EmailNotificationService.GetSettings();
+        using var dialog = new Form
+        {
+            Text = "Cấu hình gửi Email SMTP (Chỉ dành cho Admin)",
+            Size = new Size(480, 420),
+            StartPosition = FormStartPosition.CenterParent,
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            MaximizeBox = false,
+            MinimizeBox = false,
+            BackColor = ModernUi.Surface,
+            Font = ModernUi.Font(9.2f)
+        };
+
+        var enabledChk = new CheckBox
+        {
+            Text = "Bật gửi Email thông báo & nhắc nợ (EnableEmailNotification)",
+            Checked = settings.Enabled,
+            ForeColor = ModernUi.Text,
+            Font = ModernUi.Font(9.2f, FontStyle.Bold)
+        };
+        enabledChk.SetBounds(20, 16, 420, 26);
+        dialog.Controls.Add(enabledChk);
+
+        int y = 52;
+        TextBox AddSmtpField(string label, string val, bool isPass = false)
+        {
+            var lbl = ModernUi.Label(label, 8.6f, FontStyle.Bold, ModernUi.Text);
+            lbl.SetBounds(20, y, 145, 26);
+            dialog.Controls.Add(lbl);
+
+            var tb = ModernUi.TextBox(label, 270);
+            tb.Text = val;
+            tb.UseSystemPasswordChar = isPass;
+            tb.SetBounds(170, y, 270, 28);
+            dialog.Controls.Add(tb);
+            y += 38;
+            return tb;
+        }
+
+        var hostInput = AddSmtpField("SMTP Host", settings.Host);
+        var portInput = AddSmtpField("SMTP Port", settings.Port.ToString(CultureInfo.InvariantCulture));
+        var userInput = AddSmtpField("Tài khoản SMTP", settings.Username);
+        var passInput = AddSmtpField("Mật khẩu ứng dụng", settings.Password, isPass: true);
+        var fromEmailInput = AddSmtpField("Email người gửi", settings.FromEmail);
+        var fromNameInput = AddSmtpField("Tên hiển thị", settings.FromName);
+
+        var sslChk = new CheckBox
+        {
+            Text = "Bật SSL/TLS (SmtpEnableSsl)",
+            Checked = settings.EnableSsl,
+            ForeColor = ModernUi.Text
+        };
+        sslChk.SetBounds(170, y, 250, 24);
+        dialog.Controls.Add(sslChk);
+
+        var saveBtn = ModernUi.Button("Lưu cấu hình SMTP", ModernUi.Green, 160, 34);
+        saveBtn.Location = new Point(280, y + 36);
+        saveBtn.Click += (_, _) =>
+        {
+            if (!int.TryParse(portInput.Text.Trim(), out int port) || port <= 0)
+            {
+                MessageBox.Show(dialog, "SMTP Port phải là số nguyên dương.", "SMTP", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            UpsertSystemConfig("EnableEmailNotification", enabledChk.Checked ? "true" : "false", "Bật/tắt gửi email SMTP");
+            UpsertSystemConfig("SmtpHost", hostInput.Text.Trim(), "Máy chủ SMTP");
+            UpsertSystemConfig("SmtpPort", port.ToString(CultureInfo.InvariantCulture), "Cổng SMTP");
+            UpsertSystemConfig("SmtpEnableSsl", sslChk.Checked ? "true" : "false", "Bật SSL SMTP");
+            UpsertSystemConfig("SmtpUsername", userInput.Text.Trim(), "Tài khoản SMTP");
+            UpsertSystemConfig("SmtpPassword", passInput.Text, "Mật khẩu SMTP");
+            UpsertSystemConfig("SmtpFromEmail", fromEmailInput.Text.Trim(), "Email người gửi SMTP");
+            UpsertSystemConfig("SmtpFromName", fromNameInput.Text.Trim(), "Tên hiển thị SMTP");
+
+            AuditLogDAL.LogAction(_session?.UserID, "Update_SmtpConfig", "SystemConfig", description: $"SMTP Host={hostInput.Text.Trim()}, Enabled={enabledChk.Checked}");
+            MessageBox.Show(dialog, "Đã lưu cấu hình SMTP.", "Cấu hình SMTP", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            dialog.Close();
+        };
+        dialog.Controls.Add(saveBtn);
+
+        var cancelBtn = ModernUi.OutlineButton("Hủy", 90, 34);
+        cancelBtn.Location = new Point(180, y + 36);
+        cancelBtn.Click += (_, _) => dialog.Close();
+        dialog.Controls.Add(cancelBtn);
+
+        dialog.ShowDialog(this);
     }
 
     private static string ResolveBackupDirectory(string configuredPath)
@@ -944,12 +1132,14 @@ END";
         {
             return pageKey is "dashboard" or "profile" or "password" or "apartment-info" or
                 "my-invoices" or "payment" or "send-complaint" or "notifications" or
-                "vehicles" or "visitors";
+                "vehicles" or "visitors" or "utilities" or "building-matrix" or "alerts";
         }
 
         return pageKey switch
         {
-            "dashboard" or "profile" or "password" or "notifications" => true,
+            "dashboard" or "profile" or "password" or "notifications" or "alerts" => true,
+            "utilities" => CanManageUtilityReadings(),
+            "building-matrix" => IsAdminRole || IsManager || IsMaintenanceStaff || HasAnyPermission("ManageApartments", "ManageAssets", "ManageInvoices"),
             "accounts" => HasAnyPermission(PermissionUserManagement, PermissionManageRoles),
             "permissions" => HasPermission(PermissionManageRoles),
             "apartments" => HasPermission("ManageApartments"),
@@ -961,7 +1151,7 @@ END";
             "assets" => HasPermission("ManageAssets"),
             "reports" => HasAnyPermission("ReportGeneration", "ViewReports"),
             "logs" => HasPermission("ViewLogs"),
-            "settings" => HasPermission(PermissionSystemConfiguration),
+            "settings" => IsAdminRole || HasPermission(PermissionSystemConfiguration),
             _ => false
         };
     }
@@ -1006,7 +1196,10 @@ END";
     }
 
     private bool IsResident => HasCurrentRole("Resident") || HasCurrentRole("Cư dân");
+    private bool IsAdminRole => !IsResident && (HasCurrentRole("Super Admin") || HasCurrentRole("Admin") || HasCurrentRole("Quản trị viên"));
+    private bool IsMaintenanceStaff => !IsResident && (HasCurrentRole("Kỹ thuật") || HasCurrentRole("Technician") || HasCurrentRole("Maintenance"));
     private bool IsManager => !IsResident && (HasCurrentRole("Manager") || HasCurrentRole("Quản lý"));
+    private bool CanManageUtilityReadings() => !IsResident && !IsMaintenanceStaff && (IsAdminRole || IsManager || HasAnyPermission("ManageInvoices", "ManageFeeTypes"));
     private string RoleName() => _session?.RoleName ?? string.Empty;
     private string CurrentUsername() => _session?.Username ?? "superadmin";
     private string CurrentDisplayName() => _session?.FullName ?? (IsResident ? "Nguyễn Văn An" : CurrentUsername());

@@ -4,24 +4,27 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
+using System.Reflection;
 using System.Windows.Forms;
+
+using ApartmentManager.Utilities;
 
 namespace ApartmentManager.GUI.Forms;
 
 internal static class ModernUi
 {
-    public static readonly Color Navy = Color.FromArgb(0, 48, 104);
-    public static readonly Color Navy2 = Color.FromArgb(0, 60, 130);
-    public static readonly Color SidebarTop = Color.FromArgb(2, 36, 82);
-    public static readonly Color SidebarBottom = Color.FromArgb(0, 52, 112);
+    public static Color Navy => ThemeManager.Navy;
+    public static Color Navy2 => ThemeManager.Navy2;
+    public static Color SidebarTop => ThemeManager.SidebarTop;
+    public static Color SidebarBottom => ThemeManager.SidebarBottom;
     public static readonly Color Blue = Color.FromArgb(21, 96, 205);
-    public static readonly Color LightBlue = Color.FromArgb(232, 241, 255);
-    public static readonly Color Surface = Color.FromArgb(246, 248, 252);
-    public static readonly Color Card = Color.White;
-    public static readonly Color Border = Color.FromArgb(216, 225, 236);
-    public static readonly Color Header = Color.FromArgb(245, 248, 252);
-    public static readonly Color Text = Color.FromArgb(30, 41, 59);
-    public static readonly Color Muted = Color.FromArgb(100, 116, 139);
+    public static Color LightBlue => ThemeManager.LightBlue;
+    public static Color Surface => ThemeManager.Surface;
+    public static Color Card => ThemeManager.Card;
+    public static Color Border => ThemeManager.Border;
+    public static Color Header => ThemeManager.HeaderSurface;
+    public static Color Text => ThemeManager.Text;
+    public static Color Muted => ThemeManager.Muted;
     public static readonly Color Green = Color.FromArgb(37, 150, 60);
     public static readonly Color Orange = Color.FromArgb(245, 137, 18);
     public static readonly Color Red = Color.FromArgb(220, 48, 53);
@@ -42,7 +45,7 @@ internal static class ModernUi
         };
     }
 
-    public static RoundedPanel CardPanel(int radius = 7)
+    public static RoundedPanel CardPanel(int radius = 10)
     {
         return new RoundedPanel
         {
@@ -123,22 +126,53 @@ internal static class ModernUi
             BackColor = backColor,
             ForeColor = Color.White,
             FlatStyle = FlatStyle.Flat,
-            Font = Font(9.5f, FontStyle.Bold),
+            Font = Font(8.8f, FontStyle.Bold),
             Cursor = Cursors.Hand,
             TextAlign = ContentAlignment.MiddleCenter,
-            Padding = new Padding(10, 0, 10, 1),
+            Padding = new Padding(2, 0, 2, 1),
+            AutoEllipsis = false,
             UseVisualStyleBackColor = false
         };
         button.FlatAppearance.BorderSize = 0;
         button.FlatAppearance.MouseOverBackColor = ControlPaint.Light(backColor, 0.12f);
         button.FlatAppearance.MouseDownBackColor = ControlPaint.Dark(backColor, 0.06f);
+        ApplyRoundedRegion(button, 8);
+        button.SizeChanged += (_, _) =>
+        {
+            if (button.FlatAppearance.BorderSize == 0)
+            {
+                ApplyRoundedRegion(button, 8);
+            }
+        };
         return button;
+    }
+
+    internal static void ApplyRoundedRegion(Control control, int radius)
+    {
+        if (control.Width <= 2 || control.Height <= 2)
+        {
+            return;
+        }
+
+        int d = Math.Min(radius * 2, Math.Min(control.Width, control.Height));
+        using var path = new GraphicsPath();
+        path.AddArc(0, 0, d, d, 180, 90);
+        path.AddArc(control.Width - d, 0, d, d, 270, 90);
+        path.AddArc(control.Width - d, control.Height - d, d, d, 0, 90);
+        path.AddArc(0, control.Height - d, d, d, 90, 90);
+        path.CloseFigure();
+
+        var oldRegion = control.Region;
+        control.Region = new Region(path);
+        oldRegion?.Dispose();
     }
 
     public static Button OutlineButton(string text, int width = 120, int height = 34)
     {
-        var button = Button(text, Color.White, width, height);
-        button.ForeColor = Blue;
+        var button = Button(text, Card, width, height);
+        button.Region?.Dispose();
+        button.Region = null;
+        button.ForeColor = ThemeManager.IsDarkMode ? Color.FromArgb(147, 197, 253) : Blue;
         button.FlatAppearance.BorderSize = 1;
         button.FlatAppearance.BorderColor = Border;
         button.FlatAppearance.MouseOverBackColor = LightBlue;
@@ -153,6 +187,8 @@ internal static class ModernUi
             Height = 32,
             Font = Font(9.5f),
             PlaceholderText = placeholder,
+            BackColor = ThemeManager.InputBack,
+            ForeColor = Text,
             BorderStyle = BorderStyle.FixedSingle
         };
     }
@@ -164,6 +200,8 @@ internal static class ModernUi
             Width = width,
             Height = 32,
             Font = Font(9.5f),
+            BackColor = ThemeManager.InputBack,
+            ForeColor = Text,
             DropDownStyle = ComboBoxStyle.DropDownList
         };
         combo.Items.AddRange(items.Cast<object>().ToArray());
@@ -181,12 +219,12 @@ internal static class ModernUi
             AllowUserToAddRows = false,
             AllowUserToDeleteRows = false,
             AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-            BackgroundColor = Color.White,
+            BackgroundColor = Card,
             BorderStyle = BorderStyle.None,
             CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal,
             ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single,
             EnableHeadersVisualStyles = false,
-            GridColor = Color.FromArgb(226, 232, 240),
+            GridColor = Border,
             MultiSelect = false,
             ReadOnly = true,
             RowHeadersVisible = false,
@@ -198,12 +236,14 @@ internal static class ModernUi
         grid.ColumnHeadersDefaultCellStyle.ForeColor = Text;
         grid.ColumnHeadersDefaultCellStyle.Font = Font(8.8f, FontStyle.Bold);
         grid.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+        grid.DefaultCellStyle.BackColor = Card;
         grid.DefaultCellStyle.Font = Font(8.8f);
         grid.DefaultCellStyle.ForeColor = Text;
-        grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(217, 232, 252);
+        grid.DefaultCellStyle.SelectionBackColor = ThemeManager.GridSelect;
         grid.DefaultCellStyle.SelectionForeColor = Text;
         grid.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
-        grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(250, 252, 255);
+        grid.AlternatingRowsDefaultCellStyle.BackColor = ThemeManager.GridAltRow;
+        typeof(Control).GetProperty("DoubleBuffered", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(grid, true);
         return grid;
     }
 
@@ -503,7 +543,24 @@ internal sealed class BarChartPanel : Control
             int barHeight = Math.Max(4, (int)(Bars[i].Value * (long)plot.Height / max));
             int x = plot.Left + i * slot + (slot - barWidth) / 2;
             int y = plot.Bottom - barHeight;
-            e.Graphics.FillRectangle(barBrush, x, y, barWidth, barHeight);
+            int r = Math.Min(6, Math.Min(barWidth / 2, barHeight));
+            using (var barPath = new GraphicsPath())
+            {
+                if (r > 1)
+                {
+                    int d = r * 2;
+                    barPath.AddArc(x, y, d, d, 180, 90);
+                    barPath.AddArc(x + barWidth - d, y, d, d, 270, 90);
+                    barPath.AddLine(x + barWidth, y + r, x + barWidth, plot.Bottom);
+                    barPath.AddLine(x + barWidth, plot.Bottom, x, plot.Bottom);
+                    barPath.CloseFigure();
+                }
+                else
+                {
+                    barPath.AddRectangle(new Rectangle(x, y, barWidth, barHeight));
+                }
+                e.Graphics.FillPath(barBrush, barPath);
+            }
             if (ShowValueLabels)
             {
                 e.Graphics.DrawString(Bars[i].Value.ToString("N0"), ModernUi.Font(8f, FontStyle.Bold), Brushes.Black, x - 3, y - 18);

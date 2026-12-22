@@ -1708,12 +1708,12 @@ internal sealed class ReportMetricCard : Panel
         _icon.Font = ModernUi.Font(iconSize > 48 ? 17f : 14f, FontStyle.Bold);
         _icon.SetBounds(iconLeft, iconTop, iconSize, iconSize);
         _title.Font = ModernUi.Font(Width < 180 ? 7.4f : 8.1f, FontStyle.Bold);
-        _title.SetBounds(textLeft, 13, textWidth, 18);
+        _title.SetBounds(textLeft, 11, textWidth, 18);
 
-        float valueSize = FitReportValueFont(_value.Text, textWidth, Width < 180 ? 17f : 20f);
+        float valueSize = FitReportValueFont(_value.Text, textWidth, Width < 180 ? 15f : 17.5f);
         _value.Font = ModernUi.Font(valueSize, FontStyle.Bold);
-        _value.SetBounds(textLeft, 34, textWidth, 30);
-        _unit.SetBounds(textLeft, 63, textWidth, 18);
+        _value.SetBounds(textLeft, 29, textWidth, 34);
+        _unit.SetBounds(textLeft, 64, textWidth, 18);
         _detail.Font = ModernUi.Font(Width < 180 ? 7.6f : 8.2f, FontStyle.Bold);
         _detail.SetBounds(textLeft, Height - 27, textWidth, 18);
     }

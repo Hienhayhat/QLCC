@@ -102,14 +102,14 @@ internal static class DashboardUi
             icon.SetBounds(iconLeft, iconTop, iconSize, iconSize);
 
             float valueSize = card.Width < 190
-                ? (value.Length > 10 ? 13f : 16f)
-                : value.Length > 13 ? 15f : value.Length > 10 ? 17f : value.Length > 7 ? 19f : 22f;
+                ? (value.Length > 10 ? 12.5f : 15f)
+                : value.Length > 13 ? 14f : value.Length > 10 ? 16f : value.Length > 7 ? 18f : 20f;
             valueLabel.Font = ModernUi.Font(valueSize, FontStyle.Bold);
 
-            titleLabel.SetBounds(textLeft, 18, textWidth, 18);
-            valueLabel.SetBounds(textLeft, 38, textWidth, 32);
-            unitLabel.SetBounds(textLeft, 68, textWidth, 18);
-            trendLabel.SetBounds(textLeft, card.Height - 28, textWidth, 18);
+            titleLabel.SetBounds(textLeft, 14, textWidth, 18);
+            valueLabel.SetBounds(textLeft, 32, textWidth, 38);
+            unitLabel.SetBounds(textLeft, 72, textWidth, 18);
+            trendLabel.SetBounds(textLeft, card.Height - 26, textWidth, 18);
         }
 
         card.Resize += (_, _) => LayoutCard();

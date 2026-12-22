@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -8,6 +9,7 @@ namespace ApartmentManager.GUI.Forms
 {
     public class FrmFormCanHo : Form
     {
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public CanHo CanHo { get; private set; }
         private TextBox txtMa = null!;
         private TextBox txtTang = null!;
@@ -125,6 +127,7 @@ namespace ApartmentManager.GUI.Forms
 
     public class FrmFormCuDan : Form
     {
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public CuDan CuDan { get; private set; }
         private TextBox txtMa = null!;
         private TextBox txtHoTen = null!;

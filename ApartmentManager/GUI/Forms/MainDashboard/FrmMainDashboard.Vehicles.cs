@@ -946,13 +946,13 @@ public partial class FrmMainDashboard
 
     private static void AddVehicleMiniStat(Control parent, string title, int value, Color color, int x, int y, int width, int height)
     {
-        var card = ModernUi.CardPanel(6);
+        var card = ModernUi.CardPanel(10);
         card.SetBounds(x, y, width, height);
-        var valueLabel = ModernUi.Label(value.ToString("N0"), 15f, FontStyle.Bold, color);
-        valueLabel.SetBounds(10, 8, width - 20, 24);
+        var valueLabel = ModernUi.Label(value.ToString("N0"), 14.5f, FontStyle.Bold, color);
+        valueLabel.SetBounds(10, 6, width - 20, 30);
         card.Controls.Add(valueLabel);
-        var titleLabel = ModernUi.Label(title, 8.2f, FontStyle.Bold, ModernUi.Text);
-        titleLabel.SetBounds(10, 36, width - 20, 26);
+        var titleLabel = ModernUi.Label(title, 8.4f, FontStyle.Bold, ModernUi.Text);
+        titleLabel.SetBounds(10, 38, width - 20, 24);
         titleLabel.AutoEllipsis = true;
         card.Controls.Add(titleLabel);
         parent.Controls.Add(card);

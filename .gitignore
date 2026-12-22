@@ -13,6 +13,11 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+tmp_build/
+tmp_dotnet_home/
+.dotnet-home/
+fix-usings*.ps1
+Output-Debug.txt
 
 # Visual Studio
 .vs/

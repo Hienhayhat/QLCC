@@ -25,7 +25,11 @@ public partial class FrmMainDashboard
         const int statCardHeight = 118;
         const int chartRowHeight = 268;
         const int bottomRowHeight = 312;
-        const int topOffset = 86;
+        const int topOffset = 152;
+
+        var adminAlertsBanner = CreateDashboardAlertsWidget(PageWorkWidth());
+        adminAlertsBanner.Location = new Point(margin, 84);
+        page.Controls.Add(adminAlertsBanner);
 
         var users = UserDAL.GetAllUsers();
         var residents = ResidentDAL.GetAllResidents();
@@ -198,6 +202,7 @@ public partial class FrmMainDashboard
             int statWidth = Math.Max(150, (availableWidth - gap * 2) / 3);
             int statBlockWidth = statWidth * 3 + gap * 2;
             int statLeft = margin + Math.Max(0, (availableWidth - statBlockWidth) / 2);
+            adminAlertsBanner.SetBounds(statLeft, 84, statBlockWidth, 54);
 
             int row1Y = topOffset;
             int row2Y = row1Y + statCardHeight + gap;
@@ -858,6 +863,10 @@ public partial class FrmMainDashboard
         int x = 14;
         int w = Math.Max(980, _content.ClientSize.Width - 28 - SystemInformation.VerticalScrollBarWidth);
         int y = 83;
+        var mgrAlertsBanner = CreateDashboardAlertsWidget(w);
+        mgrAlertsBanner.Location = new Point(x, y);
+        page.Controls.Add(mgrAlertsBanner);
+        y += 66;
         int gap = 12;
         var residents = ResidentDAL.GetAllResidents();
         var apartments = ApartmentDAL.GetAllApartments();
@@ -1371,10 +1380,14 @@ public partial class FrmMainDashboard
 
         const int margin = 18;
         const int gap = 14;
-        const int topY = 76;
+        const int topY = 142;
 
         int scrollbar = SystemInformation.VerticalScrollBarWidth;
         int pageW = Math.Max(980, page.ClientSize.Width - margin * 2 - scrollbar);
+
+        var resAlertsBanner = CreateDashboardAlertsWidget(pageW);
+        resAlertsBanner.Location = new Point(margin, 76);
+        page.Controls.Add(resAlertsBanner);
 
         page.HorizontalScroll.Enabled = false;
         page.HorizontalScroll.Visible = false;
@@ -1591,9 +1604,9 @@ public partial class FrmMainDashboard
 
         string[] qrImageCandidates =
         {
-        Path.Combine(AppContext.BaseDirectory, "Assets", "qr_payment_test.jpg"),
-        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Assets", "qr_payment_test.jpg"))
-    };
+            Path.Combine(AppContext.BaseDirectory, "Assets", "qr_payment_test.jpg"),
+            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Assets", "qr_payment_test.jpg"))
+        };
 
         string? qrImagePath = qrImageCandidates.FirstOrDefault(File.Exists);
         if (!string.IsNullOrWhiteSpace(qrImagePath))
@@ -1604,6 +1617,18 @@ public partial class FrmMainDashboard
         quickPay.Controls.Add(qrBox);
 
         string transferContent = $"{apartmentCode}-{invoicePeriod.Replace("Tháng ", "").Replace("/", "")}-{residentName.Replace(" ", "")}";
+        var defaultAccount = PaymentDAL.GetActivePaymentAccounts().FirstOrDefault(a => !string.IsNullOrWhiteSpace(a.AccountNumber));
+        if (latestRemaining > 0 && defaultAccount != null)
+        {
+            _ = VietQrHelper.LoadQrIntoPictureBoxAsync(
+                qrBox,
+                defaultAccount.BankName,
+                defaultAccount.AccountNumber,
+                latestRemaining,
+                transferContent,
+                defaultAccount.AccountName,
+                qrImagePath);
+        }
 
         int payBtnGap = 10;
         int payBtnW = Math.Max(88, (quickPay.Width - 40 - payBtnGap) / 2);

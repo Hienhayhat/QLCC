@@ -585,6 +585,7 @@ namespace ApartmentManager.Tests
                 complaintID,
                 "UpdatedTitle",
                 "Updated description",
+                "General",
                 "High"
             );
 

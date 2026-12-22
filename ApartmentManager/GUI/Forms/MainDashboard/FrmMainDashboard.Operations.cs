@@ -1509,7 +1509,7 @@ public partial class FrmMainDashboard
             LayoutLogListChildren();
             LayoutLogDetailChildren();
 
-            if (width >= 1180)
+            if (width >= 1380)
             {
                 const int analyticsHeight = 224;
                 int topUsersW = Math.Max(280, width / 5);
@@ -2453,10 +2453,10 @@ public partial class FrmMainDashboard
             icon.SetBounds(12, Math.Max(8, (card.Height - iconSize) / 2), iconSize, iconSize);
             int textLeft = icon.Right + 10;
             int textWidth = Math.Max(68, card.Width - textLeft - 10);
-            titleLabel.SetBounds(textLeft, 8, textWidth, 18);
-            valueLabel.Font = ModernUi.Font(card.Width < 145 ? 14.2f : 17.5f, FontStyle.Bold);
-            valueLabel.SetBounds(textLeft, 28, textWidth, 30);
-            detailLabel.SetBounds(textLeft, card.Height - 24, textWidth, 18);
+            titleLabel.SetBounds(textLeft, 6, textWidth, 18);
+            valueLabel.Font = ModernUi.Font(card.Width < 145 ? 13.5f : 15.5f, FontStyle.Bold);
+            valueLabel.SetBounds(textLeft, 24, textWidth, 32);
+            detailLabel.SetBounds(textLeft, card.Height - 22, textWidth, 18);
         }
 
         card.Resize += (_, _) => LayoutMetricCard();
@@ -2951,10 +2951,21 @@ public partial class FrmMainDashboard
         var backupStatusDetail = ModernUi.Label(lastBackupAt.HasValue ? lastBackupText : "Chưa có bản sao lưu", 8.7f, FontStyle.Regular, ModernUi.Text);
         backupStatusDetail.AutoEllipsis = true;
         backupStatusCard.Controls.Add(backupStatusDetail);
-        var saveBackupButton = ModernUi.Button("▣  Lưu cấu hình", ModernUi.Blue, 148, 36);
+        var saveBackupButton = ModernUi.Button("▣ Lưu cấu hình", ModernUi.Blue, 138, 36);
+        saveBackupButton.Enabled = IsAdminRole;
         backupCard.Controls.Add(saveBackupButton);
-        var runBackupButton = ModernUi.OutlineButton("▤  Sao lưu ngay", 148, 36);
+        var runBackupButton = ModernUi.Button("▤ Sao lưu ngay", ModernUi.Green, 138, 36);
+        runBackupButton.Enabled = IsAdminRole;
         backupCard.Controls.Add(runBackupButton);
+        var restoreBackupButton = ModernUi.Button("↺ Khôi phục", ModernUi.Red, 122, 36);
+        restoreBackupButton.Visible = IsAdminRole;
+        backupCard.Controls.Add(restoreBackupButton);
+        var smtpConfigButton = ModernUi.OutlineButton("✉ SMTP", 88, 36);
+        smtpConfigButton.Visible = IsAdminRole;
+        backupCard.Controls.Add(smtpConfigButton);
+        var aiConfigButton = ModernUi.Button("🤖 AI", ModernUi.Purple, 78, 36);
+        aiConfigButton.Visible = IsAdminRole;
+        backupCard.Controls.Add(aiConfigButton);
 
         var configLogCard = ModernUi.Section("Nhật ký cấu hình", 620, 306);
         page.Controls.Add(configLogCard);
@@ -3086,6 +3097,25 @@ public partial class FrmMainDashboard
         {
             RunDatabaseBackup();
             RefreshBackupStatus();
+            RefreshConfigLog();
+        };
+
+        restoreBackupButton.Click += (_, _) =>
+        {
+            ShowDatabaseRestoreDialog();
+            RefreshBackupStatus();
+            RefreshConfigLog();
+        };
+
+        smtpConfigButton.Click += (_, _) =>
+        {
+            ShowSmtpConfigDialog();
+            RefreshConfigLog();
+        };
+
+        aiConfigButton.Click += (_, _) =>
+        {
+            ShowAiConfigDialog();
             RefreshConfigLog();
         };
 
@@ -3315,9 +3345,20 @@ public partial class FrmMainDashboard
             backupStatusDetail.SetBounds(58, 36, Math.Max(80, backupStatusCard.Width - 74), 20);
 
             int buttonY = cardHeight - 54;
-            int runX = cardWidth - pad - runBackupButton.Width;
-            runBackupButton.SetBounds(runX, buttonY, runBackupButton.Width, 36);
-            saveBackupButton.SetBounds(Math.Max(pad, runX - saveBackupButton.Width - 10), buttonY, saveBackupButton.Width, 36);
+            int rightCursor = cardWidth - pad;
+            if (restoreBackupButton.Visible)
+            {
+                restoreBackupButton.SetBounds(rightCursor - restoreBackupButton.Width, buttonY, restoreBackupButton.Width, 36);
+                rightCursor = restoreBackupButton.Left - 8;
+            }
+            runBackupButton.SetBounds(rightCursor - runBackupButton.Width, buttonY, runBackupButton.Width, 36);
+            rightCursor = runBackupButton.Left - 8;
+            saveBackupButton.SetBounds(Math.Max(pad, rightCursor - saveBackupButton.Width), buttonY, saveBackupButton.Width, 36);
+            if (smtpConfigButton.Visible)
+            {
+                smtpConfigButton.SetBounds(pad, buttonY, smtpConfigButton.Width, 36);
+                aiConfigButton.SetBounds(smtpConfigButton.Right + 6, buttonY, aiConfigButton.Width, 36);
+            }
         }
 
         void LayoutConfigLogCard(int cardWidth, int cardHeight)

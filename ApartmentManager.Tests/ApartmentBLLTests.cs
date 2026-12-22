@@ -52,8 +52,9 @@ namespace ApartmentManager.Tests
             );
 
             // Assert
-            Assert.NotNull(result);
-            // Should fail validation
+            Assert.False(result.Success);
+            Assert.Equal("Apartment code is required", result.Message);
+            Assert.Equal(0, result.ApartmentID);
         }
 
         [Fact]
@@ -74,8 +75,9 @@ namespace ApartmentManager.Tests
             );
 
             // Assert
-            Assert.NotNull(result);
-            // Should fail validation
+            Assert.False(result.Success);
+            Assert.Equal("Area must be greater than 0", result.Message);
+            Assert.Equal(0, result.ApartmentID);
         }
 
         [Fact]
@@ -95,8 +97,9 @@ namespace ApartmentManager.Tests
             );
 
             // Assert
-            Assert.NotNull(result);
-            // Should fail validation
+            Assert.False(result.Success);
+            Assert.Equal("Max residents must be between 1 and 20", result.Message);
+            Assert.Equal(0, result.ApartmentID);
         }
 
         #endregion

@@ -42,8 +42,22 @@ public partial class FrmMainDashboard
         MaximizedBounds = Screen.FromControl(this).WorkingArea;
     }
 
+    private bool _themeSubscribed;
+    private DateTime _lastAutoBackupCheckMinute = DateTime.MinValue;
+
     private void BuildShell()
     {
+        if (!_themeSubscribed)
+        {
+            _themeSubscribed = true;
+            ThemeManager.ThemeChanged += OnGlobalThemeChanged;
+            FormClosed += (_, _) => ThemeManager.ThemeChanged -= OnGlobalThemeChanged;
+            _ = System.Threading.Tasks.Task.Run(() =>
+            {
+                NotificationScannerService.ScanAndCreateDailyAlerts(_session?.UserID, force: false);
+            });
+        }
+
         if (_clockTimer != null)
         {
             _clockTimer.Stop();
@@ -154,6 +168,7 @@ public partial class FrmMainDashboard
         _clockTimer.Tick += (_, _) => UpdateClock();
         _clockTimer.Start();
         UpdateClock();
+        BuildFloatingAiAssistantWidget();
     }
 
     private static Button CreateWindowButton(string text)
@@ -419,6 +434,9 @@ public partial class FrmMainDashboard
             "accounts" => "♙",
             "permissions" => "▣",
             "apartments" or "apartment-info" => "▦",
+            "building-matrix" => "⊞",
+            "utilities" => "⚡",
+            "alerts" => "!",
             "residents" or "profile" => "●",
             "invoices" or "my-invoices" or "payment" => "▤",
             "complaints" or "send-complaint" => "☑",
@@ -476,16 +494,18 @@ public partial class FrmMainDashboard
                 AccessibleName = item.Text
             };
             button.FlatAppearance.BorderSize = 0;
-            button.FlatAppearance.MouseOverBackColor = Color.FromArgb(15, 23, 42);
+            button.FlatAppearance.MouseOverBackColor = Color.FromArgb(15, 45, 92);
+            ModernUi.ApplyRoundedRegion(button, 8);
+            button.SizeChanged += (_, _) => ModernUi.ApplyRoundedRegion(button, 8);
             string iconText = SidebarGlyph(item.Key);
             string menuText = item.Text;
             button.Paint += (_, e) =>
             {
-                const int iconWidth = 26;
-                int iconLeft = 16;
-                int textLeft = iconLeft + iconWidth + 12;
+                const int iconWidth = 24;
+                int iconLeft = 12;
+                int textLeft = iconLeft + iconWidth + 8;
                 var iconRect = new Rectangle(iconLeft, 0, iconWidth, button.Height);
-                var textRect = new Rectangle(textLeft, 0, Math.Max(40, button.Width - textLeft - 12), button.Height);
+                var textRect = new Rectangle(textLeft, 0, Math.Max(40, button.Width - textLeft - 8), button.Height);
 
                 TextRenderer.DrawText(
                     e.Graphics,
@@ -536,7 +556,10 @@ public partial class FrmMainDashboard
                 (null, "dashboard", "Dashboard cá nhân", "⌂"),
                 (null, "profile", "Hồ sơ cá nhân", "●"),
                 ("Thông tin", "apartment-info", "Thông tin căn hộ", "▦"),
+                ("Thông tin", "building-matrix", "Sơ đồ căn hộ", "⊞"),
+                ("Thông tin", "utilities", "Chỉ số điện nước", "⚡"),
                 ("Thông tin", "my-invoices", "Hóa đơn của tôi", "▤"),
+                ("Hỗ trợ", "alerts", "Cảnh báo & nhắc hạn", "🔔"),
                 ("Hỗ trợ", "send-complaint", "Gửi phản ánh", "■"),
                 ("Hỗ trợ", "notifications", "Thông báo", "◆"),
                 ("Hỗ trợ", "vehicles", "Xe của tôi", "▣"),
@@ -553,9 +576,12 @@ public partial class FrmMainDashboard
                 (null, "dashboard", "Dashboard", "◉"),
 
                 ("Quản lý", "apartments", "Tòa nhà / căn hộ", "▦"),
+                ("Quản lý", "building-matrix", "Sơ đồ căn hộ", "⊞"),
                 ("Quản lý", "residents", "Cư dân", "●"),
+                ("Quản lý", "utilities", "Chỉ số điện nước", "⚡"),
                 ("Quản lý", "invoices", "Hóa đơn / phí", "▤"),
 
+                ("Vận hành", "alerts", "Cảnh báo & nhắc hạn", "🔔"),
                 ("Vận hành", "complaints", "Phản ánh", "■"),
                 ("Vận hành", "vehicles", "Phương tiện", "▣"),
                 ("Vận hành", "visitors", "Khách ra vào", "♙"),
@@ -576,8 +602,11 @@ public partial class FrmMainDashboard
             ("Quản lý", "accounts", "Quản lý tài khoản", "●"),
             ("Quản lý", "permissions", "Phân quyền", "□"),
             ("Quản lý", "apartments", "Tòa nhà / căn hộ", "▦"),
+            ("Quản lý", "building-matrix", "Sơ đồ căn hộ", "⊞"),
             ("Quản lý", "residents", "Cư dân", "●"),
+            ("Quản lý", "utilities", "Chỉ số điện nước", "⚡"),
             ("Quản lý", "invoices", "Hóa đơn / phí", "▤"),
+            ("Vận hành", "alerts", "Cảnh báo & nhắc hạn", "🔔"),
             ("Vận hành", "complaints", "Phản ánh", "■"),
             ("Vận hành", "vehicles", "Phương tiện", "▣"),
             ("Vận hành", "visitors", "Khách ra vào", "♙"),
@@ -592,11 +621,76 @@ public partial class FrmMainDashboard
         return items.Where(item => CanAccessPage(item.Key));
     }
 
+    private void OnGlobalThemeChanged(object? sender, EventArgs e)
+    {
+        if (IsDisposed || !IsHandleCreated)
+        {
+            return;
+        }
+
+        void RefreshUi()
+        {
+            if (IsDisposed) return;
+            BackColor = ModernUi.Surface;
+            BuildShell();
+            Navigate(_activePage);
+        }
+
+        if (InvokeRequired)
+        {
+            BeginInvoke(RefreshUi);
+        }
+        else
+        {
+            RefreshUi();
+        }
+    }
+
     private void UpdateClock()
     {
+        var now = DateTime.Now;
         if (_clockLabel != null)
         {
-            _clockLabel.Text = $"◷  Ngày giờ hệ thống: {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
+            _clockLabel.Text = $"◷  Ngày giờ hệ thống: {now:dd/MM/yyyy HH:mm:ss}";
         }
+
+        // Background auto-backup scheduler (Admin only, evaluated once per minute)
+        if (IsAdminRole && now.Second == 0 && (now - _lastAutoBackupCheckMinute).TotalSeconds >= 50)
+        {
+            _lastAutoBackupCheckMinute = now;
+            _ = System.Threading.Tasks.Task.Run(() => TryRunScheduledAutoBackup(now));
+        }
+    }
+
+    private void TryRunScheduledAutoBackup(DateTime now)
+    {
+        try
+        {
+            var configs = GetSystemConfigs();
+            string freq = ConfigValue(configs, "AutoBackupFrequency", "Hằng ngày");
+            string timeText = ConfigValue(configs, "AutoBackupTime", "02:00");
+            if (!TimeSpan.TryParseExact(timeText, @"hh\:mm", CultureInfo.InvariantCulture, out var scheduledTime))
+            {
+                return;
+            }
+
+            if (now.Hour != scheduledTime.Hours || now.Minute != scheduledTime.Minutes)
+            {
+                return;
+            }
+
+            string lastRaw = ConfigValue(configs, "LastBackupAt", "");
+            DateTime? lastAt = ParseDashboardDate(lastRaw);
+            if (lastAt.HasValue)
+            {
+                double hoursSince = (now - lastAt.Value).TotalHours;
+                if (freq == "Hằng ngày" && hoursSince < 20) return;
+                if (freq == "Hằng tuần" && hoursSince < 24 * 6.5) return;
+                if (freq == "Hằng tháng" && hoursSince < 24 * 27) return;
+            }
+
+            DatabaseBackupService.BackupDatabase(_session?.UserID, isAutoBackup: true);
+        }
+        catch { }
     }
 }

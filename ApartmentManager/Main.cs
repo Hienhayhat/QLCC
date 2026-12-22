@@ -25,7 +25,9 @@ namespace ApartmentManager
 
                 Log.Information("Application started");
 
-                // Enable visual styles
+                // Enable high-DPI, saved Light/Dark theme, and visual styles
+                Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+                ThemeManager.LoadSavedTheme();
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
 

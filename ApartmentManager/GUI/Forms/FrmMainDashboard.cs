@@ -50,7 +50,7 @@ public class PhiDichVu
 
 public partial class FrmMainDashboard : Form
 {
-    private const int SidebarWidth = 240;
+    private const int SidebarWidth = 264;
     private const int HeaderHeight = 72;
     private const int FooterHeight = 56;
     private static readonly Font GridBadgeFont = ModernUi.Font(8.4f, FontStyle.Bold);

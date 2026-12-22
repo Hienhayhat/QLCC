@@ -89,7 +89,7 @@ public partial class FrmRegister : Form
         main.RowStyles.Add(new RowStyle(SizeType.Absolute, 330));  // inputs
         main.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));   // checkbox
         main.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));   // warning
-        main.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));   // status
+        main.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));   // status
         main.RowStyles.Add(new RowStyle(SizeType.Percent, 100));   // buttons
 
         card.Controls.Add(main);
@@ -106,7 +106,6 @@ public partial class FrmRegister : Form
             Padding = new Padding(4, 4, 4, 4),
             AutoSize = false
         };
-        _chkTerms.CheckedChanged += (_, _) => _btnRegister.Enabled = _chkTerms.Checked;
         main.Controls.Add(_chkTerms, 0, 2);
 
         main.Controls.Add(CreateWarningPanel(), 0, 3);
@@ -117,38 +116,6 @@ public partial class FrmRegister : Form
         main.Controls.Add(_lblStatus, 0, 4);
 
         main.Controls.Add(CreateActionPanel(), 0, 5);
-
-
-        // ACTION BUTTONS
-        var buttonPanel = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Bottom,
-            Height = 52,
-            FlowDirection = FlowDirection.RightToLeft,
-            Padding = new Padding(0, 6, 8, 6),
-            WrapContents = false,
-            AutoSize = false
-        };
-
-        _btnRegister = ModernUi.Button("Đăng ký", ModernUi.Blue, 170, 36);
-        _btnRegister.Font = ModernUi.Font(10.5f, FontStyle.Bold);
-        _btnRegister.Enabled = false;
-        _btnRegister.Click += BtnRegister_Click;
-
-        var btnRefresh = ModernUi.Button("Làm mới", Color.FromArgb(108, 117, 125), 130, 36);
-        btnRefresh.Font = ModernUi.Font(10f, FontStyle.Bold);
-        btnRefresh.Click += (_, _) => ClearInputs();
-
-        var btnBack = ModernUi.OutlineButton("Quay lại đăng nhập", 170, 36);
-        btnBack.Font = ModernUi.Font(10f, FontStyle.Bold);
-        btnBack.Click += (_, _) => Close();
-
-        buttonPanel.Controls.Add(btnBack);
-        buttonPanel.Controls.Add(btnRefresh);
-        buttonPanel.Controls.Add(_btnRegister);
-
-        card.Controls.Add(buttonPanel);
-        buttonPanel.BringToFront();
 
         return card;
     }
@@ -315,7 +282,6 @@ public partial class FrmRegister : Form
 
         _btnRegister = ModernUi.Button("●+  Đăng ký", ModernUi.Blue, 300, 46);
         _btnRegister.Font = ModernUi.Font(12f, FontStyle.Bold);
-        _btnRegister.Enabled = false;
         _btnRegister.Click += BtnRegister_Click;
 
         var btnReset = ModernUi.Button("↻  Làm mới", Color.FromArgb(116, 125, 138), 150, 46);
@@ -441,15 +407,16 @@ public partial class FrmRegister : Form
         parent.Controls.Add(stepBody);
     }
 
+    private void ShowValidationError(string message, Control? focusTarget = null)
+    {
+        _lblStatus.Text = message;
+        _lblStatus.ForeColor = ModernUi.Red;
+        MessageBox.Show(this, message, "Thông báo đăng ký", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        focusTarget?.Focus();
+    }
+
     private void BtnRegister_Click(object? sender, EventArgs e)
     {
-        if (!_chkTerms.Checked)
-        {
-            _lblStatus.Text = "Bạn cần đồng ý với điều khoản sử dụng và chính sách bảo mật.";
-            _lblStatus.ForeColor = ModernUi.Red;
-            return;
-        }
-
         var username = _txtUsername.Text.Trim();
         var password = _txtPassword.Text;
         var passwordConfirm = _txtConfirmPassword.Text;
@@ -457,24 +424,85 @@ public partial class FrmRegister : Form
         var email = _txtEmail.Text.Trim();
         var phone = _txtPhone.Text.Trim();
         var cccd = _txtCCCD.Text.Trim();
+        var apartmentCode = _txtApartmentCode.Text.Trim();
+
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            ShowValidationError("Vui lòng nhập tên đăng nhập.", _txtUsername);
+            return;
+        }
+        if (username.Length < 4 || username.Contains(' '))
+        {
+            ShowValidationError("Tên đăng nhập phải từ 4 ký tự trở lên và không chứa khoảng trắng.", _txtUsername);
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            ShowValidationError("Vui lòng nhập mật khẩu.", _txtPassword);
+            return;
+        }
+        if (password.Length < 6)
+        {
+            ShowValidationError("Mật khẩu phải có ít nhất 6 ký tự.", _txtPassword);
+            return;
+        }
+        if (password != passwordConfirm)
+        {
+            ShowValidationError("Xác nhận mật khẩu không khớp.", _txtConfirmPassword);
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(fullName))
+        {
+            ShowValidationError("Vui lòng nhập họ và tên.", _txtFullName);
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(phone) || !Utilities.ValidationHelper.IsValidPhone(phone))
+        {
+            ShowValidationError("Số điện thoại không hợp lệ (ví dụ: 09xxxxxxxx).", _txtPhone);
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(cccd) || !Utilities.ValidationHelper.IsValidCCCD(cccd))
+        {
+            ShowValidationError("Số CCCD/CMND phải gồm 9 hoặc 12 chữ số.", _txtCCCD);
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(apartmentCode))
+        {
+            ShowValidationError("Vui lòng nhập mã căn hộ hoặc căn hộ liên kết.", _txtApartmentCode);
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(email) || !Utilities.ValidationHelper.IsValidEmail(email))
+        {
+            ShowValidationError("Địa chỉ email không hợp lệ.", _txtEmail);
+            return;
+        }
+        if (!_chkTerms.Checked)
+        {
+            ShowValidationError("Bạn cần tick đồng ý với Điều khoản sử dụng và Chính sách bảo mật.", _chkTerms);
+            return;
+        }
 
         var (success, message, _) = AuthenticationBLL.RegisterResident(username, password, passwordConfirm, fullName, email, phone, cccd);
 
         _lblStatus.Text = message;
         _lblStatus.ForeColor = success ? ModernUi.Green : ModernUi.Red;
 
-        if (success)
+        if (!success)
         {
-            Log.Information("Resident registration UI completed: {Username}", username);
-
-            MessageBox.Show(
-                "Đăng ký thành công! Tài khoản của bạn đang chờ Ban quản lý phê duyệt.",
-                "Thông báo",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-
-            Close();
+            MessageBox.Show(this, message, "Đăng ký không thành công", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
         }
+
+        Log.Information("Resident registration UI completed: {Username}", username);
+
+        MessageBox.Show(
+            this,
+            "Đăng ký thành công! Tài khoản của bạn đang chờ Ban quản lý phê duyệt.",
+            "Thông báo",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Information);
+
+        Close();
     }
 
     private void ClearInputs()
@@ -495,7 +523,6 @@ public partial class FrmRegister : Form
         }
 
         _chkTerms.Checked = false;
-        _btnRegister.Enabled = false;
         _lblStatus.Text = "";
         _txtUsername.Focus();
     }

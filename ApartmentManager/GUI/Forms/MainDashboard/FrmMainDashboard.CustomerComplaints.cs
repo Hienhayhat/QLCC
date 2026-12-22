@@ -1223,15 +1223,15 @@ public partial class FrmMainDashboard
 
     private static void AddMiniComplaintStat(Control parent, string title, int value, Color color, int x, int y, int width)
     {
-        var card = ModernUi.CardPanel(6);
-        card.SetBounds(x, y, width, 58);
+        var card = ModernUi.CardPanel(10);
+        card.SetBounds(x, y, width, 60);
 
-        var valueLabel = ModernUi.Label(value.ToString("N0"), 14f, FontStyle.Bold, color);
-        valueLabel.SetBounds(10, 6, width - 20, 22);
+        var valueLabel = ModernUi.Label(value.ToString("N0"), 13.5f, FontStyle.Bold, color);
+        valueLabel.SetBounds(10, 4, width - 20, 28);
         card.Controls.Add(valueLabel);
 
         var titleLabel = ModernUi.Label(title, 8.2f, FontStyle.Bold, ModernUi.Text);
-        titleLabel.SetBounds(10, 30, width - 20, 20);
+        titleLabel.SetBounds(10, 32, width - 20, 20);
         titleLabel.AutoEllipsis = true;
         card.Controls.Add(titleLabel);
 

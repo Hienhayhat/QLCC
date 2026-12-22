@@ -72,6 +72,15 @@ public partial class FrmMainDashboard
             case "apartment-info":
                 RenderApartments();
                 break;
+            case "building-matrix":
+                RenderBuildingMatrix();
+                break;
+            case "utilities":
+                RenderUtilityReadings();
+                break;
+            case "alerts":
+                RenderAlertsCenter();
+                break;
             case "residents":
                 RenderResidents();
                 break;
@@ -136,6 +145,7 @@ public partial class FrmMainDashboard
             BackColor = ModernUi.Surface,
             Padding = Padding.Empty
         };
+        typeof(Control).GetProperty("DoubleBuffered", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.SetValue(page, true);
         page.HorizontalScroll.Enabled = false;
         page.HorizontalScroll.Visible = false;
         _content.Controls.Add(page);
@@ -202,6 +212,21 @@ public partial class FrmMainDashboard
 
         if (!IsResident)
         {
+            var themeBtn = new Label
+            {
+                Text = ThemeManager.IsDarkMode ? "☀" : "☾",
+                AutoSize = false,
+                Size = new Size(34, 34),
+                BackColor = Color.Transparent,
+                ForeColor = Color.White,
+                Font = ModernUi.Font(13f, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Cursor = Cursors.Hand,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            };
+            themeBtn.Click += (_, _) => ThemeManager.ToggleTheme();
+            header.Controls.Add(themeBtn);
+
             var bell = new Label
             {
                 Text = "!",
@@ -344,9 +369,11 @@ public partial class FrmMainDashboard
                 rightEdge = help.Left - 12;
 
                 bell.SetBounds(Math.Max(0, rightEdge - 34), centerY - 17, 34, 34);
-                badge.SetBounds(bell.Right - 10, bell.Top + 2, 16, 16);
+                badge.SetBounds(bell.Right - 14, bell.Top + 1, 18, 18);
+                badge.BringToFront();
 
-                LayoutHeaderBase(bell.Left - 24);
+                themeBtn.SetBounds(Math.Max(0, bell.Left - 42), centerY - 17, 34, 34);
+                LayoutHeaderBase(themeBtn.Left - 18);
             }
 
             header.Resize += (_, _) => LayoutInteractiveHeader();
@@ -363,15 +390,37 @@ public partial class FrmMainDashboard
 
         if (IsResident)
         {
-            header.Resize += (_, _) => LayoutHeaderBase(header.ClientSize.Width - 24);
-            LayoutHeaderBase(header.ClientSize.Width - 24);
+            var resThemeBtn = new Label
+            {
+                Text = ThemeManager.IsDarkMode ? "☀" : "☾",
+                AutoSize = false,
+                Size = new Size(34, 34),
+                BackColor = Color.Transparent,
+                ForeColor = Color.White,
+                Font = ModernUi.Font(13f, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Cursor = Cursors.Hand,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            };
+            resThemeBtn.Click += (_, _) => ThemeManager.ToggleTheme();
+            header.Controls.Add(resThemeBtn);
+
+            void LayoutResidentHeader()
+            {
+                int hw = header.ClientSize.Width > 80 ? header.ClientSize.Width : Math.Max(760, _content.ClientSize.Width);
+                resThemeBtn.SetBounds(Math.Max(0, hw - 52), header.Height / 2 - 17, 34, 34);
+                LayoutHeaderBase(resThemeBtn.Left - 16);
+            }
+
+            header.Resize += (_, _) => LayoutResidentHeader();
+            LayoutResidentHeader();
             if (header.IsHandleCreated)
             {
-                header.BeginInvoke(new Action(() => LayoutHeaderBase(header.ClientSize.Width - 24)));
+                header.BeginInvoke(new Action(LayoutResidentHeader));
             }
             else
             {
-                header.HandleCreated += (_, _) => header.BeginInvoke(new Action(() => LayoutHeaderBase(header.ClientSize.Width - 24)));
+                header.HandleCreated += (_, _) => header.BeginInvoke(new Action(LayoutResidentHeader));
             }
         }
 

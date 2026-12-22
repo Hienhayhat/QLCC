@@ -1,6 +1,8 @@
 param(
     [string]$ServerInstance = ".\SQLEXPRESS",
-    [string]$DatabaseName = "ApartmentManagerDB"
+    [string]$DatabaseName = "ApartmentManagerDB",
+    [string]$Username = "",
+    [string]$Password = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -59,9 +61,15 @@ $seedPath = Join-Path $scriptRoot "02_SeedData.sql"
 $financialPath = Join-Path $scriptRoot "06_AddFinancialCore.sql"
 $assetsPath = Join-Path $scriptRoot "04_AddAssetsMaintenance.sql"
 $demoSeedPath = Join-Path $scriptRoot "05_SeedDemoData.sql"
+$utilityPath = Join-Path $scriptRoot "07_AddUtilityReadings.sql"
 $verifyPath = Join-Path $scriptRoot "03_VerifySetup.sql"
 
-$connectionString = "Server=$ServerInstance;Database=master;Trusted_Connection=True;Encrypt=False;TrustServerCertificate=True;"
+if (-not [string]::IsNullOrWhiteSpace($Username)) {
+    $connectionString = "Server=$ServerInstance;Database=master;User Id=$Username;Password=$Password;Encrypt=False;TrustServerCertificate=True;"
+}
+else {
+    $connectionString = "Server=$ServerInstance;Database=master;Trusted_Connection=True;Encrypt=False;TrustServerCertificate=True;"
+}
 
 Write-Host "Connecting to $ServerInstance..."
 $connection = New-Object System.Data.SqlClient.SqlConnection $connectionString
@@ -73,6 +81,7 @@ try {
     Invoke-SqlFile -Connection $connection -Path $financialPath
     Invoke-SqlFile -Connection $connection -Path $assetsPath
     Invoke-SqlFile -Connection $connection -Path $demoSeedPath
+    Invoke-SqlFile -Connection $connection -Path $utilityPath
     Invoke-SqlFile -Connection $connection -Path $verifyPath
     Write-Host "Import completed successfully."
 }

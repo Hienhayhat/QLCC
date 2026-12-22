@@ -590,17 +590,22 @@ public partial class FrmMainDashboard
 
         var statusFilterCombo = AddInvoiceStatusFilter(filters, "Trạng thái thanh toán", "Tất cả", 574, 12);
 
-        var search = ModernUi.TextBox("Tìm mã hóa đơn, căn hộ, chủ hộ, SĐT...", 360);
+        var search = ModernUi.TextBox("Tìm mã hóa đơn, căn hộ, chủ hộ, SĐT...", 340);
         search.Location = new Point(14, 76);
         filters.Controls.Add(search);
 
-        var searchButton = ModernUi.Button("⌕  Tìm kiếm", ModernUi.Blue, 120, 32);
-        searchButton.Location = new Point(390, 76);
+        var searchButton = ModernUi.Button("⌕  Tìm kiếm", ModernUi.Blue, 136, 32);
+        searchButton.Location = new Point(366, 76);
         filters.Controls.Add(searchButton);
 
-        var resetButton = ModernUi.OutlineButton("⟳  Đặt lại", 110, 32);
-        resetButton.Location = new Point(522, 76);
+        var resetButton = ModernUi.OutlineButton("⟳  Đặt lại", 120, 32);
+        resetButton.Location = new Point(512, 76);
         filters.Controls.Add(resetButton);
+
+        var batchGenerateButton = ModernUi.Button("⚡ Tạo hóa đơn tháng", ModernUi.Green, 196, 32);
+        batchGenerateButton.Location = new Point(642, 76);
+        batchGenerateButton.Click += (_, _) => ShowBatchMonthlyInvoiceDialog();
+        filters.Controls.Add(batchGenerateButton);
 
         page.Controls.Add(filters);
 
@@ -643,7 +648,7 @@ public partial class FrmMainDashboard
 
         page.Controls.Add(list);
 
-        var detail = ModernUi.Section("Chi tiết hóa đơn", rightW, 520);
+        var detail = ModernUi.Section("Chi tiết hóa đơn", rightW, 430);
         detail.Location = new Point(list.Right + gap, y);
         page.Controls.Add(detail);
 
@@ -1669,12 +1674,12 @@ list.Controls.Add(grid);
             string? qrPath = ResolvePaymentQrImagePath(selectedAccount);
             int infoY = 72;
             bool qrRendered = false;
+            bool hasDynamicAccount = selectedAccount != null && !string.IsNullOrWhiteSpace(selectedAccount.AccountNumber) && invoice.RemainingAmount > 0;
 
-            if (!string.IsNullOrWhiteSpace(qrPath))
+            if (!string.IsNullOrWhiteSpace(qrPath) || hasDynamicAccount)
             {
                 try
                 {
-                    using var qrImage = Image.FromFile(qrPath);
                     int size = Math.Min(154, transferBody.Width - 20);
                     var qrPicture = new PictureBox
                     {
@@ -1682,9 +1687,28 @@ list.Controls.Add(grid);
                         Size = new Size(size, size),
                         SizeMode = PictureBoxSizeMode.Zoom,
                         BackColor = Color.White,
-                        BorderStyle = BorderStyle.FixedSingle,
-                        Image = new Bitmap(qrImage)
+                        BorderStyle = BorderStyle.FixedSingle
                     };
+
+                    if (!string.IsNullOrWhiteSpace(qrPath))
+                    {
+                        using var qrImage = Image.FromFile(qrPath);
+                        qrPicture.Image = new Bitmap(qrImage);
+                    }
+
+                    if (hasDynamicAccount && selectedAccount != null)
+                    {
+                        string dynamicTransferNote = $"HD{invoice.InvoiceID}-{invoice.ApartmentCode}-T{invoice.Month:00}{invoice.Year}";
+                        _ = VietQrHelper.LoadQrIntoPictureBoxAsync(
+                            qrPicture,
+                            selectedAccount.BankName,
+                            selectedAccount.AccountNumber,
+                            invoice.RemainingAmount,
+                            dynamicTransferNote,
+                            selectedAccount.AccountName,
+                            qrPath);
+                    }
+
                     transferBody.Controls.Add(qrPicture);
                     infoY = qrPicture.Bottom + 12;
                     qrRendered = true;
@@ -1968,6 +1992,116 @@ list.Controls.Add(grid);
             "" => "-",
             var other => ViStatus(other)
         };
+    }
+
+    private void ShowBatchMonthlyInvoiceDialog()
+    {
+        using var dialog = new Form
+        {
+            Text = "Tạo hóa đơn tháng tự động",
+            Size = new Size(440, 340),
+            StartPosition = FormStartPosition.CenterParent,
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            MaximizeBox = false,
+            MinimizeBox = false,
+            BackColor = ModernUi.Surface,
+            Font = ModernUi.Font(9.5f)
+        };
+
+        var card = ModernUi.CardPanel(8);
+        card.Dock = DockStyle.Fill;
+        card.Padding = new Padding(18);
+        dialog.Controls.Add(card);
+
+        var title = ModernUi.Label("Tạo hóa đơn hàng loạt cho căn hộ đang ở", 11f, FontStyle.Bold, ModernUi.Navy);
+        title.SetBounds(16, 12, 380, 24);
+        card.Controls.Add(title);
+
+        var now = DateTime.Now;
+        var monthLabel = ModernUi.Label("Tháng", 9f, FontStyle.Bold, ModernUi.Text);
+        monthLabel.SetBounds(16, 48, 170, 18);
+        card.Controls.Add(monthLabel);
+
+        var monthNum = new NumericUpDown { Minimum = 1, Maximum = 12, Value = now.Month };
+        monthNum.SetBounds(16, 68, 175, 28);
+        card.Controls.Add(monthNum);
+
+        var yearLabel = ModernUi.Label("Năm", 9f, FontStyle.Bold, ModernUi.Text);
+        yearLabel.SetBounds(210, 48, 170, 18);
+        card.Controls.Add(yearLabel);
+
+        var yearNum = new NumericUpDown { Minimum = 2020, Maximum = now.Year + 2, Value = now.Year };
+        yearNum.SetBounds(210, 68, 175, 28);
+        card.Controls.Add(yearNum);
+
+        var mgmtLabel = ModernUi.Label("Phí quản lý (VNĐ / m²)", 9f, FontStyle.Bold, ModernUi.Text);
+        mgmtLabel.SetBounds(16, 108, 220, 18);
+        card.Controls.Add(mgmtLabel);
+
+        var mgmtInput = ModernUi.TextBox("10000", 369);
+        mgmtInput.Text = "10000";
+        mgmtInput.SetBounds(16, 128, 369, 30);
+        card.Controls.Add(mgmtInput);
+
+        var parkingLabel = ModernUi.Label("Phí gửi xe (VNĐ / xe đang hoạt động)", 9f, FontStyle.Bold, ModernUi.Text);
+        parkingLabel.SetBounds(16, 166, 260, 18);
+        card.Controls.Add(parkingLabel);
+
+        var parkingInput = ModernUi.TextBox("120000", 175);
+        parkingInput.Text = "120000";
+        parkingInput.SetBounds(16, 186, 175, 30);
+        card.Controls.Add(parkingInput);
+
+        var utilityLabel = ModernUi.Label("Phí dịch vụ cơ bản (VNĐ)", 9f, FontStyle.Bold, ModernUi.Text);
+        utilityLabel.SetBounds(210, 166, 180, 18);
+        card.Controls.Add(utilityLabel);
+
+        var utilityInput = ModernUi.TextBox("250000", 175);
+        utilityInput.Text = "250000";
+        utilityInput.SetBounds(210, 186, 175, 30);
+        card.Controls.Add(utilityInput);
+
+        var btnCreate = ModernUi.Button("Tạo hóa đơn", ModernUi.Green, 140, 34);
+        btnCreate.Location = new Point(245, 240);
+        btnCreate.Click += (_, _) =>
+        {
+            if (!decimal.TryParse(mgmtInput.Text.Trim(), out decimal mgmtFee) ||
+                !decimal.TryParse(parkingInput.Text.Trim(), out decimal parkingFee) ||
+                !decimal.TryParse(utilityInput.Text.Trim(), out decimal utilityFee))
+            {
+                MessageBox.Show(dialog, "Vui lòng nhập đơn giá hợp lệ.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var result = InvoiceBLL.GenerateMonthlyInvoices(
+                (int)monthNum.Value,
+                (int)yearNum.Value,
+                mgmtFee,
+                parkingFee,
+                utilityFee);
+
+            if (!result.Success)
+            {
+                MessageBox.Show(dialog, result.Message, "Không thể tạo hóa đơn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            AuditLogDAL.LogAction(_session?.UserID, "GenerateMonthlyInvoices", $"Month={(int)monthNum.Value}/{(int)yearNum.Value}, Created={result.CreatedCount}");
+            MessageBox.Show(dialog, result.Message, "Hoàn tất", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            dialog.DialogResult = DialogResult.OK;
+            dialog.Close();
+        };
+        card.Controls.Add(btnCreate);
+
+        var btnCancel = ModernUi.OutlineButton("Hủy", 96, 34);
+        btnCancel.Location = new Point(140, 240);
+        btnCancel.Click += (_, _) => dialog.Close();
+        card.Controls.Add(btnCancel);
+
+        if (dialog.ShowDialog(this) == DialogResult.OK)
+        {
+            RenderInvoices();
+        }
     }
 
 }

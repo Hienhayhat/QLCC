@@ -508,8 +508,8 @@ public class UserDAL
                 using (var command = new SqlCommand(query, connection))
                 {
                     command.Parameters.AddWithValue("@UserID", userID);
-                    if (lockDurationMinutes.HasValue)
-                        command.Parameters.AddWithValue("@LockDuration", lockDurationMinutes.Value);
+                    if (!success)
+                        command.Parameters.AddWithValue("@LockDuration", lockDurationMinutes.HasValue ? lockDurationMinutes.Value : DBNull.Value);
 
                     connection.Open();
                     command.ExecuteNonQuery();

@@ -470,21 +470,21 @@ public class NotificationDAL
         return new NotificationDTO
         {
             NotificationID = reader.GetInt32(0),
-            UserID = reader.GetInt32(1),
+            UserID = reader.IsDBNull(1) ? 0 : reader.GetInt32(1),
             ResidentID = reader.IsDBNull(2) ? 0 : reader.GetInt32(2),
-            Title = reader.GetString(3),
+            Title = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
             Subject = reader.IsDBNull(4) ? null : reader.GetString(4),
             Description = reader.IsDBNull(5) ? null : reader.GetString(5),
-            Message = reader.GetString(5),
+            Message = reader.IsDBNull(5) ? string.Empty : reader.GetString(5),
             Body = reader.IsDBNull(6) ? null : reader.GetString(6),
-            Type = reader.GetString(7),
-            NotificationType = reader.GetString(7),
-            Priority = reader.GetString(8),
-            IsRead = reader.GetBoolean(9),
+            Type = reader.IsDBNull(7) ? "System" : reader.GetString(7),
+            NotificationType = reader.IsDBNull(7) ? "System" : reader.GetString(7),
+            Priority = reader.IsDBNull(8) ? "Normal" : reader.GetString(8),
+            IsRead = !reader.IsDBNull(9) && reader.GetBoolean(9),
             ReadAt = reader.IsDBNull(10) ? null : reader.GetDateTime(10),
-            Status = reader.GetString(11),
+            Status = reader.IsDBNull(11) ? "Active" : reader.GetString(11),
             SentDate = reader.IsDBNull(12) ? null : reader.GetDateTime(12),
-            CreatedAt = reader.GetDateTime(13),
+            CreatedAt = reader.IsDBNull(13) ? DateTime.Now : reader.GetDateTime(13),
             UpdatedAt = reader.IsDBNull(14) ? null : reader.GetDateTime(14)
         };
     }

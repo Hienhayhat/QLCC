@@ -430,6 +430,130 @@ public class InvoiceBLL
             return new List<dynamic>();
         }
     }
+
+    /// <summary>
+    /// Generate monthly invoices in batch for all occupied/renting apartments that do not yet have an invoice for the given month/year.
+    /// </summary>
+    public static (bool Success, string Message, int CreatedCount, int SkippedCount) GenerateMonthlyInvoices(
+        int month,
+        int year,
+        decimal managementFeePerM2,
+        decimal parkingFeePerVehicle,
+        decimal utilityBaseFee)
+    {
+        try
+        {
+            if (month < 1 || month > 12)
+                return (false, "Tháng phải từ 1 đến 12.", 0, 0);
+
+            if (year < 2000 || year > DateTime.Now.Year + 2)
+                return (false, "Năm không hợp lệ.", 0, 0);
+
+            if (managementFeePerM2 < 0 || parkingFeePerVehicle < 0 || utilityBaseFee < 0)
+                return (false, "Đơn giá phí không được âm.", 0, 0);
+
+            var apartments = ApartmentDAL.GetAllApartments()
+                .Where(a => string.Equals(a.Status, "Occupied", StringComparison.OrdinalIgnoreCase)
+                         || string.Equals(a.Status, "Renting", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            if (apartments.Count == 0)
+                return (false, "Không có căn hộ nào đang ở hoặc cho thuê để tạo hóa đơn.", 0, 0);
+
+            var existingIds = InvoiceDAL.GetInvoicesByMonth(month, year)
+                .Select(i => i.ApartmentID)
+                .ToHashSet();
+
+            var vehiclesByApartment = VehicleDAL.GetAllVehicles()
+                .Where(v => string.Equals(v.Status, "Active", StringComparison.OrdinalIgnoreCase))
+                .GroupBy(v => v.ApartmentID)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            var unbilledUtilitiesByApartment = UtilityReadingDAL.GetUnbilledReadingsForMonth(month, year)
+                .GroupBy(u => u.ApartmentId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            var billedReadingIds = new List<int>();
+            var dueDate = new DateTime(year, month, Math.Min(15, DateTime.DaysInMonth(year, month)));
+            int created = 0;
+            int skipped = 0;
+
+            foreach (var apt in apartments)
+            {
+                if (existingIds.Contains(apt.ApartmentID))
+                {
+                    skipped++;
+                    continue;
+                }
+
+                decimal mgmtFee = Math.Round(apt.Area * managementFeePerM2, 0, MidpointRounding.AwayFromZero);
+                int vehicleCount = vehiclesByApartment.TryGetValue(apt.ApartmentID, out int count) ? count : 0;
+                decimal parkingFee = vehicleCount * parkingFeePerVehicle;
+
+                decimal electricFee = 0m;
+                decimal waterFee = 0m;
+                List<UtilityReadingDTO>? aptReadings = null;
+                if (unbilledUtilitiesByApartment.TryGetValue(apt.ApartmentID, out aptReadings))
+                {
+                    electricFee = aptReadings
+                        .Where(r => string.Equals(r.ServiceType, "Electricity", StringComparison.OrdinalIgnoreCase))
+                        .Sum(r => r.TotalAmount);
+                    waterFee = aptReadings
+                        .Where(r => string.Equals(r.ServiceType, "Water", StringComparison.OrdinalIgnoreCase))
+                        .Sum(r => r.TotalAmount);
+                }
+
+                decimal totalAmount = mgmtFee + parkingFee + utilityBaseFee + electricFee + waterFee;
+
+                if (totalAmount <= 0)
+                {
+                    skipped++;
+                    continue;
+                }
+
+                string utilitySummary = (electricFee > 0 || waterFee > 0)
+                    ? $" + Điện {electricFee:N0}đ + Nước {waterFee:N0}đ"
+                    : string.Empty;
+                string note = $"Tạo tự động T{month:00}/{year}: QL {mgmtFee:N0}đ + Xe ({vehicleCount}) {parkingFee:N0}đ + DV {utilityBaseFee:N0}đ{utilitySummary}";
+                int invoiceId = InvoiceDAL.CreateInvoice(apt.ApartmentID, month, year, dueDate, totalAmount, note);
+                if (invoiceId > 0)
+                {
+                    if (electricFee > 0)
+                    {
+                        UtilityReadingDAL.AddUtilityInvoiceDetail(invoiceId, "Electricity", electricFee);
+                    }
+                    if (waterFee > 0)
+                    {
+                        UtilityReadingDAL.AddUtilityInvoiceDetail(invoiceId, "Water", waterFee);
+                    }
+                    if (aptReadings != null)
+                    {
+                        billedReadingIds.AddRange(aptReadings.Select(r => r.Id));
+                    }
+                    created++;
+                }
+            }
+
+            if (billedReadingIds.Count > 0)
+            {
+                UtilityReadingDAL.MarkReadingsAsBilled(billedReadingIds);
+            }
+
+            Log.Information("Batch monthly invoices generated for {Month}/{Year}: Created={Created}, Skipped={Skipped}, BilledReadings={Readings}",
+                month, year, created, skipped, billedReadingIds.Count);
+
+            string utilityMsg = billedReadingIds.Count > 0
+                ? $" (đã gộp & chốt {billedReadingIds.Count} chỉ số điện/nước)"
+                : string.Empty;
+
+            return (true, $"Đã tạo {created} hóa đơn mới{utilityMsg}, bỏ qua {skipped} căn hộ đã có hóa đơn T{month:00}/{year}.", created, skipped);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "BLL Error generating batch monthly invoices for {Month}/{Year}", month, year);
+            return (false, $"Lỗi tạo hóa đơn hàng loạt: {ex.Message}", 0, 0);
+        }
+    }
 }
 
 
