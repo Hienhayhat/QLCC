@@ -1,4 +1,5 @@
 using ApartmentManager.BLL;
+using ApartmentManager.Utilities;
 using Serilog;
 using System;
 using System.Drawing;
@@ -23,12 +24,12 @@ public partial class FrmRegister : Form
     public FrmRegister()
     {
         Text = "Phần mềm quản lý khu chung cư - Đăng ký";
-        Size = new Size(1280, 720);
-        MinimumSize = new Size(1100, 640);
+        Size = new Size(1280, 760);
+        MinimumSize = new Size(1100, 700);
         MaximizeBox = false;
         FormBorderStyle = FormBorderStyle.FixedSingle;
 
-        ModernUi.ApplyFormDefaults(this, new Size(1100, 640));
+        ModernUi.ApplyFormDefaults(this, new Size(1100, 700));
 
         ConfigureUI();
     }
@@ -40,19 +41,19 @@ public partial class FrmRegister : Form
         var topBar = new Panel
         {
             Dock = DockStyle.Top,
-            Height = 50,
+            Height = 46,
             BackColor = ModernUi.Navy
         };
 
-        var appTitle = ModernUi.Label("▦  PHẦN MỀM QUẢN LÝ KHU CHUNG CƯ", 16f, FontStyle.Bold, Color.White);
-        appTitle.Location = new Point(18, 8);
+        var appTitle = ModernUi.Label("▦  PHẦN MỀM QUẢN LÝ KHU CHUNG CƯ", 15f, FontStyle.Bold, Color.White);
+        appTitle.Location = new Point(18, 6);
         appTitle.Size = new Size(620, 34);
         topBar.Controls.Add(appTitle);
 
         var body = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            Padding = new Padding(18),
+            Padding = new Padding(16),
             ColumnCount = 2,
             RowCount = 1,
             BackColor = ModernUi.Surface
@@ -71,11 +72,11 @@ public partial class FrmRegister : Form
 
     private Control CreateFormCard()
     {
-        var card = ModernUi.CardPanel(8);
+        var card = ModernUi.CardPanel(10);
         card.Dock = DockStyle.Fill;
         card.Margin = new Padding(0, 0, 14, 0);
-        card.Padding = new Padding(20);
-        card.AutoScroll = true;
+        card.Padding = new Padding(18, 14, 18, 14);
+        card.AutoScroll = false;
 
         var main = new TableLayoutPanel
         {
@@ -85,11 +86,11 @@ public partial class FrmRegister : Form
             BackColor = Color.Transparent
         };
 
-        main.RowStyles.Add(new RowStyle(SizeType.Absolute, 88));   // header
-        main.RowStyles.Add(new RowStyle(SizeType.Absolute, 330));  // inputs
-        main.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));   // checkbox
-        main.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));   // warning
-        main.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));   // status
+        main.RowStyles.Add(new RowStyle(SizeType.Absolute, 74));   // header
+        main.RowStyles.Add(new RowStyle(SizeType.Absolute, 315));  // inputs
+        main.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));   // checkbox
+        main.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));   // warning
+        main.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));   // status
         main.RowStyles.Add(new RowStyle(SizeType.Percent, 100));   // buttons
 
         card.Controls.Add(main);
@@ -100,10 +101,12 @@ public partial class FrmRegister : Form
         _chkTerms = new CheckBox
         {
             Text = "Tôi đã đọc và đồng ý với Điều khoản sử dụng và Chính sách bảo mật của hệ thống",
-            Font = ModernUi.Font(10f),
+            Font = ModernUi.Font(9.5f),
             ForeColor = ModernUi.Text,
+            BackColor = Color.Transparent,
             Dock = DockStyle.Fill,
-            Padding = new Padding(4, 4, 4, 4),
+            TextAlign = ContentAlignment.MiddleLeft,
+            Padding = new Padding(8, 0, 4, 0),
             AutoSize = false
         };
         main.Controls.Add(_chkTerms, 0, 2);
@@ -139,14 +142,14 @@ public partial class FrmRegister : Form
         };
         header.Controls.Add(icon);
 
-        var title = ModernUi.Label("ĐĂNG KÝ TÀI KHOẢN CƯ DÂN", 18f, FontStyle.Bold, ModernUi.Blue);
-        title.Location = new Point(82, 10);
+        var title = ModernUi.Label("ĐĂNG KÝ TÀI KHOẢN CƯ DÂN", 17f, FontStyle.Bold, ModernUi.AccentTitle);
+        title.Location = new Point(76, 8);
         title.Size = new Size(620, 32);
         header.Controls.Add(title);
 
-        var subtitle = ModernUi.Label("Vui lòng điền đầy đủ thông tin để đăng ký tài khoản cư dân", 10f, FontStyle.Regular, ModernUi.Muted);
-        subtitle.Location = new Point(84, 45);
-        subtitle.Size = new Size(620, 24);
+        var subtitle = ModernUi.Label("Vui lòng điền đầy đủ thông tin để đăng ký tài khoản cư dân", 9.6f, FontStyle.Regular, ModernUi.Muted);
+        subtitle.Location = new Point(78, 41);
+        subtitle.Size = new Size(620, 22);
         header.Controls.Add(subtitle);
 
         return header;
@@ -206,7 +209,8 @@ public partial class FrmRegister : Form
         var accountType = AddInput(cell31, "Loại tài khoản", "Cư dân");
         accountType.Text = "Cư dân";
         accountType.ReadOnly = true;
-        accountType.BackColor = Color.FromArgb(247, 249, 252);
+        accountType.BackColor = ThemeManager.IsDarkMode ? Color.FromArgb(44, 44, 52) : Color.FromArgb(247, 249, 252);
+        accountType.ForeColor = ModernUi.Muted;
 
         inputsTable.Controls.Add(cell30, 0, 3);
         inputsTable.Controls.Add(cell31, 1, 3);
@@ -221,20 +225,19 @@ public partial class FrmRegister : Form
 
     private static TextBox AddInput(Control parent, string labelText, string placeholder, bool password = false)
     {
-        var label = ModernUi.Label(labelText, 10f, FontStyle.Regular, ModernUi.Text);
+        var label = ModernUi.Label(labelText, 9.4f, FontStyle.Bold, ModernUi.Text);
         label.Dock = DockStyle.Top;
-        label.Height = 24;
+        label.Height = 22;
         parent.Controls.Add(label);
 
         var input = ModernUi.TextBox(placeholder, 300);
         input.Dock = DockStyle.Top;
-        input.Height = 36;
-        input.Margin = new Padding(0, 4, 0, 0);
+        input.Height = 30;
         input.UseSystemPasswordChar = password;
         parent.Controls.Add(input);
 
+        // In WinForms DockStyle.Top, the control at the FRONT of Z-order docks BELOW controls behind it.
         input.BringToFront();
-        label.BringToFront();
 
         return input;
     }
@@ -243,19 +246,19 @@ public partial class FrmRegister : Form
     {
         var warning = new RoundedPanel
         {
-            Radius = 7,
-            BackColor = Color.FromArgb(255, 248, 230),
-            BorderColor = Color.FromArgb(244, 210, 133),
+            Radius = 8,
+            BackColor = ThemeManager.IsDarkMode ? Color.FromArgb(66, 46, 16) : Color.FromArgb(255, 248, 230),
+            BorderColor = ThemeManager.IsDarkMode ? Color.FromArgb(161, 98, 7) : Color.FromArgb(244, 210, 133),
             Dock = DockStyle.Fill,
-            Padding = new Padding(14, 8, 14, 8),
-            Margin = new Padding(8, 4, 12, 4)
+            Padding = new Padding(14, 6, 14, 6),
+            Margin = new Padding(8, 2, 12, 2)
         };
 
         var warnLbl = ModernUi.Label(
             "⚠  Tài khoản cư dân sau khi đăng ký sẽ ở trạng thái chờ phê duyệt.",
-            10.5f,
+            9.8f,
             FontStyle.Bold,
-            Color.FromArgb(156, 88, 0));
+            ThemeManager.IsDarkMode ? Color.FromArgb(253, 224, 71) : Color.FromArgb(156, 88, 0));
 
         warnLbl.Dock = DockStyle.Fill;
         warnLbl.TextAlign = ContentAlignment.MiddleLeft;
@@ -269,32 +272,35 @@ public partial class FrmRegister : Form
         var wrapper = new Panel
         {
             Dock = DockStyle.Fill,
-            Padding = new Padding(8, 12, 12, 0)
+            Padding = new Padding(8, 6, 12, 4)
         };
 
         var actions = new FlowLayoutPanel
         {
             FlowDirection = FlowDirection.RightToLeft,
-            Dock = DockStyle.Top,
-            Height = 54,
-            WrapContents = false
+            Dock = DockStyle.Fill,
+            WrapContents = false,
+            Padding = new Padding(0, 2, 0, 0)
         };
 
-        _btnRegister = ModernUi.Button("●+  Đăng ký", ModernUi.Blue, 300, 46);
-        _btnRegister.Font = ModernUi.Font(12f, FontStyle.Bold);
+        _btnRegister = ModernUi.Button("✓  Đăng ký", ModernUi.Blue, 220, 44);
+        _btnRegister.Font = ModernUi.Font(11f, FontStyle.Bold);
+        _btnRegister.Margin = new Padding(10, 0, 0, 0);
         _btnRegister.Click += BtnRegister_Click;
 
-        var btnReset = ModernUi.Button("↻  Làm mới", Color.FromArgb(116, 125, 138), 150, 46);
-        btnReset.Font = ModernUi.Font(12f, FontStyle.Bold);
+        var btnReset = ModernUi.Button("↻  Làm mới", Color.FromArgb(100, 116, 139), 140, 44);
+        btnReset.Font = ModernUi.Font(10.5f, FontStyle.Bold);
+        btnReset.Margin = new Padding(10, 0, 0, 0);
         btnReset.Click += (_, _) => ClearInputs();
 
-        var btnBack = ModernUi.OutlineButton("←  Quay lại đăng nhập", 180, 46);
-        btnBack.Font = ModernUi.Font(11f, FontStyle.Bold);
+        var btnBack = ModernUi.OutlineButton("←  Quay lại đăng nhập", 190, 44);
+        btnBack.Font = ModernUi.Font(10f, FontStyle.Bold);
+        btnBack.Margin = new Padding(0);
         btnBack.Click += (_, _) => Close();
 
-        actions.Controls.Add(btnBack);
-        actions.Controls.Add(btnReset);
         actions.Controls.Add(_btnRegister);
+        actions.Controls.Add(btnReset);
+        actions.Controls.Add(btnBack);
 
         wrapper.Controls.Add(actions);
         return wrapper;
@@ -302,10 +308,10 @@ public partial class FrmRegister : Form
 
     private Control CreateProcessCard()
     {
-        var panel = ModernUi.CardPanel(8);
+        var panel = ModernUi.CardPanel(10);
         panel.Dock = DockStyle.Fill;
-        panel.BackColor = Color.FromArgb(242, 247, 254);
-        panel.Padding = new Padding(22);
+        panel.BackColor = ThemeManager.IsDarkMode ? ModernUi.Card : Color.FromArgb(242, 247, 254);
+        panel.Padding = new Padding(20);
         panel.Margin = new Padding(0);
 
         var main = new TableLayoutPanel
@@ -316,13 +322,13 @@ public partial class FrmRegister : Form
             BackColor = Color.Transparent
         };
 
-        main.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
+        main.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
         main.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        main.RowStyles.Add(new RowStyle(SizeType.Absolute, 130));
+        main.RowStyles.Add(new RowStyle(SizeType.Absolute, 126));
 
         panel.Controls.Add(main);
 
-        var title = ModernUi.Label("QUY TRÌNH ĐĂNG KÝ", 12f, FontStyle.Bold, ModernUi.Blue);
+        var title = ModernUi.Label("QUY TRÌNH ĐĂNG KÝ", 12f, FontStyle.Bold, ModernUi.AccentTitle);
         title.Dock = DockStyle.Fill;
         title.TextAlign = ContentAlignment.MiddleCenter;
         main.Controls.Add(title, 0, 0);
@@ -333,32 +339,32 @@ public partial class FrmRegister : Form
             Padding = new Padding(4, 8, 4, 8)
         };
 
-        AddStep(stepsPanel, 1, "▤", ModernUi.Blue, "Đăng ký", "Cư dân điền thông tin đăng ký tài khoản và gửi yêu cầu.", 20);
-        AddStep(stepsPanel, 2, "⌛", ModernUi.Orange, "Chờ duyệt", "Ban quản lý sẽ kiểm tra thông tin và phê duyệt tài khoản.", 150);
-        AddStep(stepsPanel, 3, "✓", ModernUi.Green, "Kích hoạt", "Tài khoản được kích hoạt. Cư dân có thể đăng nhập và sử dụng hệ thống.", 280);
+        AddStep(stepsPanel, 1, "▤", ModernUi.Blue, "Đăng ký", "Cư dân điền thông tin đăng ký tài khoản và gửi yêu cầu.", 16);
+        AddStep(stepsPanel, 2, "⌛", ModernUi.Orange, "Chờ duyệt", "Ban quản lý sẽ kiểm tra thông tin và phê duyệt tài khoản.", 146);
+        AddStep(stepsPanel, 3, "✓", ModernUi.Green, "Kích hoạt", "Tài khoản được kích hoạt. Cư dân có thể đăng nhập và sử dụng hệ thống.", 276);
 
         main.Controls.Add(stepsPanel, 0, 1);
 
         var security = new RoundedPanel
         {
             Radius = 8,
-            BackColor = Color.FromArgb(238, 247, 255),
-            BorderColor = Color.FromArgb(190, 214, 245),
+            BackColor = ThemeManager.IsDarkMode ? Color.FromArgb(30, 41, 59) : Color.FromArgb(238, 247, 255),
+            BorderColor = ThemeManager.IsDarkMode ? Color.FromArgb(51, 65, 85) : Color.FromArgb(190, 214, 245),
             Dock = DockStyle.Fill,
             Padding = new Padding(14),
-            Margin = new Padding(6, 8, 6, 0)
+            Margin = new Padding(4, 6, 4, 0)
         };
 
-        var securityTitle = ModernUi.Label("◆  Thông tin bảo mật", 10f, FontStyle.Bold, ModernUi.Blue);
+        var securityTitle = ModernUi.Label("◆  Thông tin bảo mật", 10f, FontStyle.Bold, ModernUi.AccentTitle);
         securityTitle.Dock = DockStyle.Top;
-        securityTitle.Height = 28;
+        securityTitle.Height = 26;
         security.Controls.Add(securityTitle);
 
         var securityText = ModernUi.Label(
             "Thông tin của bạn được bảo mật tuyệt đối\r\nvà chỉ sử dụng cho mục đích quản lý khu chung cư.",
-            9.5f,
+            9.2f,
             FontStyle.Regular,
-            ModernUi.Text);
+            ModernUi.Muted);
 
         securityText.Dock = DockStyle.Fill;
         securityText.TextAlign = ContentAlignment.TopLeft;
@@ -378,8 +384,8 @@ public partial class FrmRegister : Form
             CircleColor = color,
             ForeColor = Color.White,
             Font = ModernUi.Font(18f, FontStyle.Bold),
-            Location = new Point(18, y),
-            Size = new Size(52, 52)
+            Location = new Point(14, y),
+            Size = new Size(50, 50)
         };
         parent.Controls.Add(circle);
 
@@ -387,22 +393,22 @@ public partial class FrmRegister : Form
         {
             var line = new Panel
             {
-                BackColor = Color.FromArgb(151, 181, 220),
-                Location = new Point(43, y + 56),
+                BackColor = ThemeManager.IsDarkMode ? ModernUi.Border : Color.FromArgb(151, 181, 220),
+                Location = new Point(38, y + 54),
                 Size = new Size(2, 62)
             };
             parent.Controls.Add(line);
             line.SendToBack();
         }
 
-        var stepTitle = ModernUi.Label($"{number}. {title}", 11f, FontStyle.Bold, ModernUi.Text);
-        stepTitle.Location = new Point(88, y + 2);
-        stepTitle.Size = new Size(210, 26);
+        var stepTitle = ModernUi.Label($"{number}. {title}", 10.8f, FontStyle.Bold, ModernUi.Text);
+        stepTitle.Location = new Point(78, y + 2);
+        stepTitle.Size = new Size(210, 24);
         parent.Controls.Add(stepTitle);
 
-        var stepBody = ModernUi.Label(body, 9f, FontStyle.Regular, ModernUi.Text);
-        stepBody.Location = new Point(88, y + 32);
-        stepBody.Size = new Size(230, 58);
+        var stepBody = ModernUi.Label(body, 9f, FontStyle.Regular, ModernUi.Muted);
+        stepBody.Location = new Point(78, y + 28);
+        stepBody.Size = new Size(218, 60);
         stepBody.AutoSize = false;
         parent.Controls.Add(stepBody);
     }

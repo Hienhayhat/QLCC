@@ -444,7 +444,7 @@ public partial class FrmMainDashboard
         }
 
         using var dialog = CreateAssetDialog("Tạo hóa đơn", 480, 350);
-        var title = ModernUi.Label("Tạo hóa đơn phí dịch vụ", 10f, FontStyle.Bold, ModernUi.Navy);
+        var title = ModernUi.Label("Tạo hóa đơn phí dịch vụ", 10f, FontStyle.Bold, ModernUi.Heading);
         title.SetBounds(18, 16, dialog.ClientSize.Width - 36, 24);
         dialog.Controls.Add(title);
 
@@ -539,7 +539,7 @@ public partial class FrmMainDashboard
         }
 
         using var dialog = CreateAssetDialog("Tính phí tự động", 450, 308);
-        var title = ModernUi.Label("Tạo hóa đơn phí dịch vụ theo tháng", 10f, FontStyle.Bold, ModernUi.Navy);
+        var title = ModernUi.Label("Tạo hóa đơn phí dịch vụ theo tháng", 10f, FontStyle.Bold, ModernUi.Heading);
         title.SetBounds(18, 16, dialog.ClientSize.Width - 36, 24);
         dialog.Controls.Add(title);
 
@@ -662,7 +662,7 @@ public partial class FrmMainDashboard
         }
 
         using var dialog = CreateAssetDialog("Cập nhật thanh toán", 450, 326);
-        var title = ModernUi.Label($"{InvoiceCode(invoice)} - Căn hộ {Display(invoice.ApartmentCode)}", 10f, FontStyle.Bold, ModernUi.Navy);
+        var title = ModernUi.Label($"{InvoiceCode(invoice)} - Căn hộ {Display(invoice.ApartmentCode)}", 10f, FontStyle.Bold, ModernUi.Heading);
         title.SetBounds(18, 16, dialog.ClientSize.Width - 36, 24);
         dialog.Controls.Add(title);
 
@@ -1319,7 +1319,7 @@ public partial class FrmMainDashboard
             row.Controls.Add(icon);
 
             int rightW = 118;
-            var title = ModernUi.Label(item.Title, 8.6f, FontStyle.Bold, ModernUi.Navy);
+            var title = ModernUi.Label(item.Title, 8.6f, FontStyle.Bold, ModernUi.Heading);
             title.Location = new Point(42, 1);
             title.Size = new Size(row.Width - 48 - rightW, 17);
             title.AutoEllipsis = true;
@@ -1490,7 +1490,7 @@ public partial class FrmMainDashboard
         int profileTextX = 92;
         int profileTextW = Math.Max(120, profileCard.Width - profileTextX - 18);
 
-        AddCardText(profileCard, residentName, profileTextX, 46, profileTextW, 26, 11.4f, FontStyle.Bold, ModernUi.Navy);
+        AddCardText(profileCard, residentName, profileTextX, 46, profileTextW, 26, 11.4f, FontStyle.Bold, ModernUi.Heading);
         AddCardText(profileCard, $"Mã cư dân: {residentCode}", profileTextX, 74, profileTextW, 19, 8.1f, FontStyle.Regular, ModernUi.Text);
         AddCardText(profileCard, $"☎  {phone}", profileTextX, 96, profileTextW, 19, 8.1f, FontStyle.Regular, ModernUi.Text);
         AddCardText(profileCard, $"✉  {email}", profileTextX, 118, profileTextW, 19, 8.1f, FontStyle.Regular, ModernUi.Text);
@@ -1521,7 +1521,7 @@ public partial class FrmMainDashboard
         };
         apartmentCard.Controls.Add(aptIcon);
 
-        AddCardText(apartmentCard, apartmentCode, 112, 52, apartmentCard.Width - 130, 34, 16f, FontStyle.Bold, ModernUi.Navy);
+        AddCardText(apartmentCard, apartmentCode, 112, 52, apartmentCard.Width - 130, 34, 16f, FontStyle.Bold, ModernUi.Heading);
         AddCardText(apartmentCard, $"{buildingText}   •   {floorText}", 112, 92, apartmentCard.Width - 130, 20, 8.8f, FontStyle.Regular, ModernUi.Text);
         AddCardText(apartmentCard, $"Diện tích: {areaText}", 112, 116, apartmentCard.Width - 130, 20, 8.8f, FontStyle.Regular, ModernUi.Text);
         AddCardText(apartmentCard, $"{peopleCount} người đang ở", 112, 140, apartmentCard.Width - 130, 20, 8.8f, FontStyle.Regular, ModernUi.Text);
@@ -1552,8 +1552,8 @@ public partial class FrmMainDashboard
         DateTime dueDate = latestInvoice?.DueDate ?? new DateTime(2026, 5, 31);
         int dueDays = (dueDate.Date - DateTime.Today).Days;
 
-        AddCardText(invoiceCard, invoicePeriod, 104, 48, invoiceCard.Width - 120, 28, 12.4f, FontStyle.Bold, ModernUi.Navy);
-        AddCardText(invoiceCard, $"{Money(invoiceTotal)} VNĐ", 104, 78, invoiceCard.Width - 120, 28, 14f, FontStyle.Bold, ModernUi.Navy);
+        AddCardText(invoiceCard, invoicePeriod, 104, 48, invoiceCard.Width - 120, 28, 12.4f, FontStyle.Bold, ModernUi.Heading);
+        AddCardText(invoiceCard, $"{Money(invoiceTotal)} VNĐ", 104, 78, invoiceCard.Width - 120, 28, 14f, FontStyle.Bold, ModernUi.Heading);
 
         var unpaidBadge = ModernUi.Badge(latestRemaining > 0 ? "Chưa thanh toán" : "Đã thanh toán", latestRemaining > 0 ? ModernUi.Red : ModernUi.Green);
         unpaidBadge.Location = new Point(104, 110);
@@ -1767,7 +1767,7 @@ public partial class FrmMainDashboard
         };
         complaintInner.Controls.Add(complaintIcon);
 
-        AddCardText(complaintInner, complaintTitle, 78, 20, complaintInner.Width - 96, 24, 9.4f, FontStyle.Bold, ModernUi.Navy);
+        AddCardText(complaintInner, complaintTitle, 78, 20, complaintInner.Width - 96, 24, 9.4f, FontStyle.Bold, ModernUi.Heading);
         AddCardText(complaintInner, $"Mã: {complaintCode}", 78, 46, complaintInner.Width - 96, 22, 8.7f, FontStyle.Bold, ModernUi.Text);
 
         var complaintStatusBadge = ModernUi.Badge(complaintStatus, complaintStatus is "Đã xử lý" or "Đã đóng" ? ModernUi.Green : ModernUi.Blue);
@@ -2002,7 +2002,7 @@ allInvoices.Location = new Point(14, invoicePanel.Height - 42);
 
             int textW = Math.Max(120, item.Width - 62 - badgeW - 34);
 
-            AddCardText(item, title, 62, 10, textW, 22, 8.7f, FontStyle.Bold, ModernUi.Navy);
+            AddCardText(item, title, 62, 10, textW, 22, 8.7f, FontStyle.Bold, ModernUi.Heading);
             AddCardText(item, detail, 62, 34, textW, 20, 8.1f, FontStyle.Regular, ModernUi.Text);
 
             BindTileClick(item, (_, _) => Navigate(target));
@@ -2021,7 +2021,7 @@ allInvoices.Location = new Point(14, invoicePanel.Height - 42);
             };
             parent.Controls.Add(dot);
 
-            var titleLabel = ModernUi.Label(title, 8.8f, FontStyle.Bold, ModernUi.Navy);
+            var titleLabel = ModernUi.Label(title, 8.8f, FontStyle.Bold, ModernUi.Heading);
             titleLabel.Location = new Point(42, y);
             titleLabel.Size = new Size(parent.Width - 160, 22);
             titleLabel.AutoEllipsis = true;
@@ -2067,7 +2067,7 @@ allInvoices.Location = new Point(14, invoicePanel.Height - 42);
             };
             row.Controls.Add(icon);
 
-            var titleLabel = ModernUi.Label(title, 8.6f, FontStyle.Bold, ModernUi.Navy);
+            var titleLabel = ModernUi.Label(title, 8.6f, FontStyle.Bold, ModernUi.Heading);
             titleLabel.Location = new Point(52, 8);
             titleLabel.Size = new Size(row.Width - 210, 20);
             titleLabel.AutoEllipsis = true;

@@ -246,9 +246,9 @@ public partial class FrmLogin : Form
             AutoScroll = true
         };
 
-        var card = ModernUi.CardPanel(8);
-        card.BackColor = Color.White;
-        card.BorderColor = Color.FromArgb(226, 232, 240);
+        var card = ModernUi.CardPanel(10);
+        card.BackColor = ModernUi.Card;
+        card.BorderColor = ModernUi.Border;
         surface.Controls.Add(card);
 
         var lockIcon = new CircleLabel
@@ -261,7 +261,7 @@ public partial class FrmLogin : Form
         };
         card.Controls.Add(lockIcon);
 
-        var title = ModernUi.Label("ĐĂNG NHẬP", 20f, FontStyle.Bold, ModernUi.Navy);
+        var title = ModernUi.Label("ĐĂNG NHẬP", 20f, FontStyle.Bold, ModernUi.Heading);
         card.Controls.Add(title);
 
         var subtitle = ModernUi.Label("Chào mừng bạn trở lại!", 10.5f, FontStyle.Regular, ModernUi.Muted);
@@ -302,8 +302,8 @@ public partial class FrmLogin : Form
         {
             Text = "Quên mật khẩu?",
             Font = ModernUi.Font(10f),
-            LinkColor = ModernUi.Blue,
-            ActiveLinkColor = ModernUi.Navy,
+            LinkColor = ModernUi.AccentTitle,
+            ActiveLinkColor = ModernUi.Heading,
             TextAlign = ContentAlignment.MiddleRight
         };
         forgot.LinkClicked += LinkForgotPassword_LinkClicked;
@@ -324,8 +324,8 @@ public partial class FrmLogin : Form
         var note = new RoundedPanel
         {
             Radius = 6,
-            BackColor = Color.FromArgb(232, 242, 255),
-            BorderColor = Color.FromArgb(190, 213, 242),
+            BackColor = ThemeManager.IsDarkMode ? Color.FromArgb(30, 41, 59) : Color.FromArgb(232, 242, 255),
+            BorderColor = ThemeManager.IsDarkMode ? Color.FromArgb(51, 65, 85) : Color.FromArgb(190, 213, 242),
             Padding = new Padding(18, 10, 18, 10)
         };
         var noteIcon = new CircleLabel
@@ -341,7 +341,7 @@ public partial class FrmLogin : Form
             "Tài khoản cư dân cần được Ban quản lý phê duyệt\r\ntrước khi có thể đăng nhập vào hệ thống.",
             10f,
             FontStyle.Regular,
-            ModernUi.Navy);
+            ModernUi.Text);
         note.Controls.Add(noteText);
         card.Controls.Add(note);
 
@@ -412,7 +412,7 @@ public partial class FrmLogin : Form
 
     private static Label CreateFormLabel(string text)
     {
-        return ModernUi.Label(text, 10f, FontStyle.Bold, ModernUi.Navy);
+        return ModernUi.Label(text, 10f, FontStyle.Bold, ModernUi.Heading);
     }
 
     private static Label CreateValidationLabel(string text)
@@ -424,8 +424,8 @@ public partial class FrmLogin : Form
     {
         var shell = new RoundedPanel
         {
-            Radius = 5,
-            BackColor = Color.White,
+            Radius = 6,
+            BackColor = ThemeManager.InputBack,
             BorderColor = focused ? ModernUi.Blue : ModernUi.Border
         };
 
@@ -438,6 +438,8 @@ public partial class FrmLogin : Form
         {
             Name = password ? "txtPassword" : "txtUsername",
             BorderStyle = BorderStyle.None,
+            BackColor = ThemeManager.InputBack,
+            ForeColor = ModernUi.Text,
             Font = ModernUi.Font(10.5f),
             PlaceholderText = placeholder,
             UseSystemPasswordChar = password
@@ -451,7 +453,7 @@ public partial class FrmLogin : Form
                 Name = "eye",
                 Text = "◉",
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Color.White,
+                BackColor = ThemeManager.InputBack,
                 ForeColor = ModernUi.Muted,
                 Font = ModernUi.Font(12f, FontStyle.Bold),
                 Cursor = Cursors.Hand,

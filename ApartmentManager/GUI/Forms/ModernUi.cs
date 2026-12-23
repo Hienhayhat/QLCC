@@ -15,6 +15,8 @@ internal static class ModernUi
 {
     public static Color Navy => ThemeManager.Navy;
     public static Color Navy2 => ThemeManager.Navy2;
+    public static Color Heading => ThemeManager.IsDarkMode ? Color.FromArgb(244, 244, 245) : Color.FromArgb(0, 48, 104);
+    public static Color AccentTitle => ThemeManager.IsDarkMode ? Color.FromArgb(96, 165, 250) : Blue;
     public static Color SidebarTop => ThemeManager.SidebarTop;
     public static Color SidebarBottom => ThemeManager.SidebarBottom;
     public static readonly Color Blue = Color.FromArgb(21, 96, 205);
@@ -58,10 +60,10 @@ internal static class ModernUi
 
     public static RoundedPanel SearchBox(string placeholder = "Tìm kiếm nhanh...", int width = 310, int height = 36)
     {
-        var wrapper = CardPanel(4);
+        var wrapper = CardPanel(8);
         wrapper.Size = new Size(width, height);
-        wrapper.BackColor = Color.White;
-        wrapper.BorderColor = Color.FromArgb(207, 216, 228);
+        wrapper.BackColor = ThemeManager.InputBack;
+        wrapper.BorderColor = Border;
         wrapper.Padding = new Padding(0);
 
         var input = new TextBox
@@ -70,14 +72,14 @@ internal static class ModernUi
             BorderStyle = BorderStyle.None,
             Font = Font(9.5f),
             ForeColor = Text,
-            BackColor = Color.White,
+            BackColor = ThemeManager.InputBack,
             Location = new Point(14, 9),
             Width = width - 54,
             Height = height - 12
         };
         wrapper.Controls.Add(input);
 
-        var icon = Label("⌕", 18f, FontStyle.Regular, Color.FromArgb(103, 116, 136));
+        var icon = Label("⌕", 18f, FontStyle.Regular, Muted);
         icon.Location = new Point(width - 39, 3);
         icon.Size = new Size(30, height - 6);
         icon.TextAlign = ContentAlignment.MiddleCenter;
@@ -103,8 +105,8 @@ internal static class ModernUi
         {
             Text = text,
             Size = new Size(size, size),
-            BackColor = Color.White,
-            ForeColor = Color.FromArgb(72, 85, 104),
+            BackColor = Card,
+            ForeColor = Muted,
             FlatStyle = FlatStyle.Flat,
             Font = Font(15f, FontStyle.Regular),
             Cursor = Cursors.Hand,
@@ -113,7 +115,7 @@ internal static class ModernUi
         };
         button.FlatAppearance.BorderSize = 0;
         button.FlatAppearance.MouseOverBackColor = LightBlue;
-        button.FlatAppearance.MouseDownBackColor = Color.FromArgb(221, 233, 251);
+        button.FlatAppearance.MouseDownBackColor = ThemeManager.GridSelect;
         return button;
     }
 
@@ -202,6 +204,7 @@ internal static class ModernUi
             Font = Font(9.5f),
             BackColor = ThemeManager.InputBack,
             ForeColor = Text,
+            FlatStyle = ThemeManager.IsDarkMode ? FlatStyle.Flat : FlatStyle.Standard,
             DropDownStyle = ComboBoxStyle.DropDownList
         };
         combo.Items.AddRange(items.Cast<object>().ToArray());
@@ -263,10 +266,10 @@ internal static class ModernUi
         var panel = CardPanel();
         panel.Size = new Size(width, height);
         panel.Radius = 12;
-        panel.BorderColor = Color.FromArgb(223, 231, 242);
+        panel.BorderColor = Border;
         panel.Padding = Padding.Empty;
 
-        var label = Label(title.ToUpperInvariant(), 9.5f, FontStyle.Bold, Blue);
+        var label = Label(title.ToUpperInvariant(), 9.5f, FontStyle.Bold, AccentTitle);
         label.Location = new Point(12, 8);
         label.Size = new Size(width - 24, 24);
         label.AutoEllipsis = true;
@@ -284,6 +287,15 @@ internal static class ModernUi
 
     public static Label Badge(string text, Color color)
     {
+        Color darkBack = Color.FromArgb(
+            Math.Min(255, (color.R / 5) + 34),
+            Math.Min(255, (color.G / 5) + 36),
+            Math.Min(255, (color.B / 5) + 42));
+        Color darkFore = Color.FromArgb(
+            Math.Min(255, color.R + (255 - color.R) * 45 / 100),
+            Math.Min(255, color.G + (255 - color.G) * 45 / 100),
+            Math.Min(255, color.B + (255 - color.B) * 45 / 100));
+
         return new Label
         {
             Text = text,
@@ -291,8 +303,8 @@ internal static class ModernUi
             Height = 22,
             Padding = new Padding(8, 2, 8, 2),
             Font = Font(8.4f, FontStyle.Bold),
-            ForeColor = color,
-            BackColor = Color.FromArgb(245, 250, 255),
+            ForeColor = ThemeManager.IsDarkMode ? darkFore : color,
+            BackColor = ThemeManager.IsDarkMode ? darkBack : Color.FromArgb(245, 250, 255),
             TextAlign = ContentAlignment.MiddleCenter
         };
     }
@@ -507,7 +519,7 @@ internal sealed class BarChartPanel : Control
     public BarChartPanel()
     {
         DoubleBuffered = true;
-        BackColor = Color.White;
+        BackColor = ModernUi.Card;
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -515,9 +527,10 @@ internal sealed class BarChartPanel : Control
         base.OnPaint(e);
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
         var plot = new Rectangle(56, 18, Width - 76, Height - 62);
-        using var axisPen = new Pen(Color.FromArgb(199, 210, 224));
-        using var gridPen = new Pen(Color.FromArgb(233, 238, 246));
+        using var axisPen = new Pen(ModernUi.Border);
+        using var gridPen = new Pen(ThemeManager.IsDarkMode ? Color.FromArgb(52, 52, 58) : Color.FromArgb(233, 238, 246));
         using var textBrush = new SolidBrush(ModernUi.Muted);
+        using var valueBrush = new SolidBrush(ModernUi.Text);
         using var barBrush = new SolidBrush(BarColor);
 
         long max = Math.Max(1, AxisMax > 0 ? AxisMax : Bars.Count == 0 ? 1 : Bars.Max(b => b.Value));
@@ -563,7 +576,7 @@ internal sealed class BarChartPanel : Control
             }
             if (ShowValueLabels)
             {
-                e.Graphics.DrawString(Bars[i].Value.ToString("N0"), ModernUi.Font(8f, FontStyle.Bold), Brushes.Black, x - 3, y - 18);
+                e.Graphics.DrawString(Bars[i].Value.ToString("N0"), ModernUi.Font(8f, FontStyle.Bold), valueBrush, x - 3, y - 18);
             }
             e.Graphics.DrawString(Bars[i].Label, ModernUi.Font(8f), textBrush, x - 4, plot.Bottom + 8);
         }
@@ -607,7 +620,7 @@ internal sealed class DonutChartPanel : Control
     public DonutChartPanel()
     {
         DoubleBuffered = true;
-        BackColor = Color.White;
+        BackColor = ModernUi.Card;
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -618,7 +631,8 @@ internal sealed class DonutChartPanel : Control
         int chartSize = Math.Max(80, Math.Min(Height - 28, Width / 2 - 24));
         var rect = new Rectangle(20, 16, chartSize, chartSize);
 
-        using var bgPen = new Pen(Color.FromArgb(214, 219, 228), 24)
+        Color trackColor = ThemeManager.IsDarkMode ? Color.FromArgb(63, 63, 70) : Color.FromArgb(214, 219, 228);
+        using var bgPen = new Pen(trackColor, 24)
         {
             StartCap = LineCap.Round,
             EndCap = LineCap.Round

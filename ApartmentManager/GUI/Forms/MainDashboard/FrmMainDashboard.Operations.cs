@@ -834,7 +834,7 @@ public partial class FrmMainDashboard
         page.Controls.Add(moduleSection);
 
         var topUsersSection = ModernUi.Section("Top người dùng hoạt động", 300, 178);
-        var topUsersBody = new Panel { BackColor = Color.White };
+        var topUsersBody = new Panel { BackColor = ModernUi.Card };
         topUsersSection.Controls.Add(topUsersBody);
         page.Controls.Add(topUsersSection);
 
@@ -1413,7 +1413,7 @@ public partial class FrmMainDashboard
             card.Padding = Padding.Empty;
             dialog.Controls.Add(card);
 
-            var title = ModernUi.Label("Bộ lọc nâng cao", 13f, FontStyle.Bold, ModernUi.Navy);
+            var title = ModernUi.Label("Bộ lọc nâng cao", 13f, FontStyle.Bold, ModernUi.Heading);
             title.SetBounds(18, 12, 300, 30);
             card.Controls.Add(title);
 
@@ -2540,7 +2540,7 @@ public partial class FrmMainDashboard
         grid.ColumnHeadersDefaultCellStyle.ForeColor = ModernUi.Text;
         grid.ColumnHeadersDefaultCellStyle.Font = ModernUi.Font(8.4f, FontStyle.Bold);
         grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(190, 219, 255);
-        grid.DefaultCellStyle.SelectionForeColor = ModernUi.Navy;
+        grid.DefaultCellStyle.SelectionForeColor = ModernUi.Text;
         grid.DefaultCellStyle.WrapMode = DataGridViewTriState.False;
         grid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
         grid.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
@@ -3386,7 +3386,7 @@ public partial class FrmMainDashboard
                 BorderStyle = BorderStyle.None,
                 Font = ModernUi.Font(9.2f),
                 ForeColor = ModernUi.Text,
-                BackColor = Color.White,
+                BackColor = ThemeManager.InputBack,
                 Multiline = multiline,
                 ScrollBars = multiline ? ScrollBars.Vertical : ScrollBars.None,
                 WordWrap = multiline
@@ -3409,7 +3409,7 @@ public partial class FrmMainDashboard
                 BorderStyle = BorderStyle.None,
                 Font = ModernUi.Font(9.2f),
                 ForeColor = ModernUi.Text,
-                BackColor = Color.White
+                BackColor = ThemeManager.InputBack
             };
             var host = CreateSettingsInputHost(textBox, 34);
             parent.Controls.Add(host);
@@ -3425,7 +3425,8 @@ public partial class FrmMainDashboard
             var combo = ModernUi.ComboBox(uniqueValues.Length == 0 ? new[] { "-" } : uniqueValues, 220);
             combo.Height = 34;
             combo.FlatStyle = FlatStyle.Flat;
-            combo.BackColor = Color.White;
+            combo.BackColor = ThemeManager.InputBack;
+            combo.ForeColor = ModernUi.Text;
             var host = CreateSettingsInputHost(combo, 34);
             parent.Controls.Add(host);
             fields.Add((labelControl, host, 34));
@@ -3475,8 +3476,8 @@ public partial class FrmMainDashboard
         {
             var host = ModernUi.CardPanel(6);
             host.Padding = Padding.Empty;
-            host.BackColor = Color.White;
-            host.BorderColor = Color.FromArgb(207, 216, 228);
+            host.BackColor = ThemeManager.InputBack;
+            host.BorderColor = ModernUi.Border;
             host.Height = height;
             host.Controls.Add(input);
             host.Resize += (_, _) => LayoutSettingsHostInput(host, input, height);

@@ -139,7 +139,7 @@ public partial class FrmMainDashboard
         };
         card.Controls.Add(circle);
 
-        var valueLabel = ModernUi.Label(value, value.Length > 16 ? 10.8f : 13.3f, FontStyle.Bold, ModernUi.Navy);
+        var valueLabel = ModernUi.Label(value, value.Length > 16 ? 10.8f : 13.3f, FontStyle.Bold, ModernUi.Heading);
         valueLabel.Location = new Point(90, 38);
         valueLabel.Size = new Size(width - 106, 30);
         valueLabel.TextAlign = ContentAlignment.MiddleLeft;
@@ -586,7 +586,7 @@ public partial class FrmMainDashboard
         };
         parent.Controls.Add(statusBadge);
 
-        var title = ModernUi.Label(Display(resident.FullName), 11.5f, FontStyle.Bold, ModernUi.Navy);
+        var title = ModernUi.Label(Display(resident.FullName), 11.5f, FontStyle.Bold, ModernUi.Heading);
         title.Location = new Point(96, 14);
         title.Size = new Size(Math.Max(120, parent.Width - 200), 24);
         title.AutoEllipsis = true;
@@ -799,7 +799,7 @@ public partial class FrmMainDashboard
 
         string code = $"PA{complaint.CreatedAt:yyMMdd}-{complaint.ComplaintID:000}";
 
-        var title = ModernUi.Label(Display((string?)complaint.Title, "Không có tiêu đề"), 11.5f, FontStyle.Bold, ModernUi.Navy);
+        var title = ModernUi.Label(Display((string?)complaint.Title, "Không có tiêu đề"), 11.5f, FontStyle.Bold, ModernUi.Heading);
         title.Location = new Point(pad, 76);
         title.Size = new Size(contentW, 26);
         title.AutoEllipsis = true;
@@ -838,8 +838,8 @@ public partial class FrmMainDashboard
         var description = new RoundedPanel
         {
             Radius = 8,
-            BorderColor = Color.FromArgb(226, 232, 240),
-            BackColor = Color.White,
+            BorderColor = ModernUi.Border,
+            BackColor = ThemeManager.InputBack,
             Location = new Point(pad, y + 86),
             Size = new Size(contentW, Math.Max(120, parent.Height - (y + 110) - 18))
         };

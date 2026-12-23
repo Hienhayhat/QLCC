@@ -125,6 +125,7 @@ public static class ThemeManager
             {
                 cb.BackColor = InputBack;
                 cb.ForeColor = Text;
+                cb.FlatStyle = IsDarkMode ? FlatStyle.Flat : FlatStyle.Standard;
             }
             else if (child is NumericUpDown num)
             {

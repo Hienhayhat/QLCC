@@ -1,5 +1,6 @@
 using ApartmentManager.DAL;
 using ApartmentManager.DTO;
+using ApartmentManager.Utilities;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -1625,13 +1626,13 @@ internal sealed class ReportMetricCard : Panel
     public int Radius { get; set; } = 8;
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public Color BorderColor { get; set; } = Color.FromArgb(223, 231, 242);
+    public Color BorderColor { get; set; } = ModernUi.Border;
 
     public ReportMetricCard()
     {
         DoubleBuffered = true;
         ResizeRedraw = true;
-        BackColor = Color.White;
+        BackColor = ModernUi.Card;
         Padding = Padding.Empty;
         MinimumSize = new Size(150, 106);
 
@@ -1758,7 +1759,7 @@ internal sealed class ReportLineChart : Control, IReportChartState
     public ReportLineChart()
     {
         DoubleBuffered = true;
-        BackColor = Color.White;
+        BackColor = ModernUi.Card;
         MinimumSize = new Size(220, 160);
     }
 
@@ -1780,9 +1781,10 @@ internal sealed class ReportLineChart : Control, IReportChartState
 
         decimal max = Math.Max(1, _items.Max(i => i.Value));
         var plot = new Rectangle(58, 18, Math.Max(120, Width - 78), Math.Max(84, Height - 58));
-        using var gridPen = new Pen(Color.FromArgb(231, 236, 244));
-        using var axisPen = new Pen(Color.FromArgb(203, 213, 225));
+        using var gridPen = new Pen(ThemeManager.IsDarkMode ? Color.FromArgb(52, 52, 58) : Color.FromArgb(231, 236, 244));
+        using var axisPen = new Pen(ModernUi.Border);
         using var textBrush = new SolidBrush(ModernUi.Muted);
+        using var valueBrush = new SolidBrush(ModernUi.Text);
         using var linePen = new Pen(ModernUi.Blue, 2.4f);
         using var fillBrush = new SolidBrush(Color.FromArgb(24, ModernUi.Blue));
         int steps = 4;
@@ -1823,7 +1825,7 @@ internal sealed class ReportLineChart : Control, IReportChartState
 
             string value = CompactChartValue(_items[i].Value);
             var valueRect = new RectangleF(points[i].X - 36, points[i].Y - 24, 72, 18);
-            e.Graphics.DrawString(value, ModernUi.Font(7.4f, FontStyle.Bold), Brushes.Black, valueRect, CenterFormat());
+            e.Graphics.DrawString(value, ModernUi.Font(7.4f, FontStyle.Bold), valueBrush, valueRect, CenterFormat());
 
             string label = _items[i].Label.Length > 7 ? _items[i].Label[..7] : _items[i].Label;
             var labelRect = new RectangleF(points[i].X - 32, plot.Bottom + 8, 64, 18);
@@ -1868,7 +1870,7 @@ internal sealed class ReportBarChart : Control, IReportChartState
     public ReportBarChart()
     {
         DoubleBuffered = true;
-        BackColor = Color.White;
+        BackColor = ModernUi.Card;
         MinimumSize = new Size(220, 150);
     }
 
@@ -1890,9 +1892,10 @@ internal sealed class ReportBarChart : Control, IReportChartState
 
         decimal max = Math.Max(1, _items.Max(i => i.Value));
         var plot = new Rectangle(42, 18, Math.Max(120, Width - 56), Math.Max(84, Height - 58));
-        using var gridPen = new Pen(Color.FromArgb(231, 236, 244));
-        using var axisPen = new Pen(Color.FromArgb(203, 213, 225));
+        using var gridPen = new Pen(ThemeManager.IsDarkMode ? Color.FromArgb(52, 52, 58) : Color.FromArgb(231, 236, 244));
+        using var axisPen = new Pen(ModernUi.Border);
         using var textBrush = new SolidBrush(ModernUi.Muted);
+        using var valueBrush = new SolidBrush(ModernUi.Text);
         int steps = 3;
         for (int i = 0; i <= steps; i++)
         {
@@ -1922,7 +1925,7 @@ internal sealed class ReportBarChart : Control, IReportChartState
             var labelRect = new RectangleF(x - 20, plot.Bottom + 8, barWidth + 40, 18);
             e.Graphics.DrawString(_items[i].Label, ModernUi.Font(7.3f), textBrush, labelRect, CenterFormat());
             var valueRect = new RectangleF(x - 16, y - 20, barWidth + 32, 16);
-            e.Graphics.DrawString(_items[i].Value.ToString("0", CultureInfo.InvariantCulture), ModernUi.Font(7.3f, FontStyle.Bold), Brushes.Black, valueRect, CenterFormat());
+            e.Graphics.DrawString(_items[i].Value.ToString("0", CultureInfo.InvariantCulture), ModernUi.Font(7.3f, FontStyle.Bold), valueBrush, valueRect, CenterFormat());
         }
     }
 
@@ -1970,7 +1973,7 @@ internal sealed class ReportDonutChart : Control, IReportChartState
     public ReportDonutChart()
     {
         DoubleBuffered = true;
-        BackColor = Color.White;
+        BackColor = ModernUi.Card;
         MinimumSize = new Size(180, 150);
     }
 

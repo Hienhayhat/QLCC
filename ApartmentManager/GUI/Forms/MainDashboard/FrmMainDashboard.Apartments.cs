@@ -223,7 +223,7 @@ public partial class FrmMainDashboard
             Location = new Point(18, 44),
             Size = new Size(tree.Width - 36, sectionH - 62),
             BorderStyle = BorderStyle.None,
-            BackColor = Color.White,
+            BackColor = ModernUi.Card,
             ForeColor = ModernUi.Text,
             Font = ModernUi.Font(9.2f),
             HideSelection = false,

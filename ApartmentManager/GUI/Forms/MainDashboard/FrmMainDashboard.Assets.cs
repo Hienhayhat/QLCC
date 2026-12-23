@@ -93,7 +93,7 @@ public partial class FrmMainDashboard
         {
             Location = new Point(12, 42),
             Size = new Size(detail.Width - 24, detail.Height - 54),
-            BackColor = Color.White
+            BackColor = ModernUi.Card
         };
         detail.Controls.Add(detailBody);
         page.Controls.Add(detail);
@@ -241,7 +241,7 @@ public partial class FrmMainDashboard
             }
 
             bool isNew = selectedAsset.AssetID <= 0;
-            var title = ModernUi.Label(isNew ? "Tài sản mới" : selectedAsset.AssetCode, 13f, FontStyle.Bold, ModernUi.Navy);
+            var title = ModernUi.Label(isNew ? "Tài sản mới" : selectedAsset.AssetCode, 13f, FontStyle.Bold, ModernUi.Heading);
             title.SetBounds(4, 2, Math.Max(130, detailBody.Width - 160), 30);
             detailBody.Controls.Add(title);
 
@@ -719,16 +719,16 @@ public partial class FrmMainDashboard
 
     private static void AddAssetMiniStat(Control parent, string title, int value, Color color, int x, int y, int width, int height, string suffix = "")
     {
-        var card = ModernUi.CardPanel(6);
+        var card = ModernUi.CardPanel(10);
         card.SetBounds(x, y, width, height);
 
         string text = suffix.Length == 0 ? value.ToString("N0") : $"{value:N0} {suffix}";
-        var valueLabel = ModernUi.Label(text, text.Length > 9 ? 11f : 15f, FontStyle.Bold, color);
-        valueLabel.SetBounds(10, 8, width - 20, 24);
+        var valueLabel = ModernUi.Label(text, text.Length > 9 ? 11f : 14f, FontStyle.Bold, color);
+        valueLabel.SetBounds(10, 6, width - 20, 30);
         card.Controls.Add(valueLabel);
 
         var titleLabel = ModernUi.Label(title, 8.2f, FontStyle.Bold, ModernUi.Text);
-        titleLabel.SetBounds(10, 36, width - 20, 26);
+        titleLabel.SetBounds(10, 38, width - 20, 24);
         titleLabel.AutoEllipsis = true;
         card.Controls.Add(titleLabel);
         parent.Controls.Add(card);
@@ -893,7 +893,7 @@ public partial class FrmMainDashboard
         string resultNote = string.Empty;
 
         using var dialog = CreateAssetDialog("Lập lịch bảo trì", 430, 300);
-        var title = ModernUi.Label(asset.AssetName, 10f, FontStyle.Bold, ModernUi.Navy);
+        var title = ModernUi.Label(asset.AssetName, 10f, FontStyle.Bold, ModernUi.Heading);
         title.SetBounds(18, 18, dialog.ClientSize.Width - 36, 24);
         dialog.Controls.Add(title);
 
@@ -961,7 +961,7 @@ public partial class FrmMainDashboard
         string resultNote = string.Empty;
 
         using var dialog = CreateAssetDialog("Ghi sửa chữa", 430, 300);
-        var title = ModernUi.Label(asset.AssetName, 10f, FontStyle.Bold, ModernUi.Navy);
+        var title = ModernUi.Label(asset.AssetName, 10f, FontStyle.Bold, ModernUi.Heading);
         title.SetBounds(18, 18, dialog.ClientSize.Width - 36, 24);
         dialog.Controls.Add(title);
 
@@ -1029,7 +1029,8 @@ public partial class FrmMainDashboard
             FormBorderStyle = FormBorderStyle.FixedDialog,
             MaximizeBox = false,
             MinimizeBox = false,
-            BackColor = Color.White,
+            BackColor = ModernUi.Surface,
+            ForeColor = ModernUi.Text,
             Font = ModernUi.Font(9.5f),
             ShowInTaskbar = false
         };

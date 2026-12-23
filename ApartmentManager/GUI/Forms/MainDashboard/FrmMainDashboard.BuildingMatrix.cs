@@ -43,7 +43,9 @@ public partial class FrmMainDashboard
         bldLabel.SetBounds(14, 10, 150, 18);
         toolbar.Controls.Add(bldLabel);
 
-        var buildingCombo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = ModernUi.Font(9.2f), Enabled = !IsResident };
+        var buildingCombo = ModernUi.ComboBox(Array.Empty<string>(), 180);
+        buildingCombo.Font = ModernUi.Font(9.2f);
+        buildingCombo.Enabled = !IsResident;
         buildingCombo.Items.Add(new UiComboItem("Tất cả tòa nhà", 0));
         foreach (var b in buildings)
         {
@@ -57,8 +59,9 @@ public partial class FrmMainDashboard
         statusLabel.SetBounds(206, 10, 160, 18);
         toolbar.Controls.Add(statusLabel);
 
-        var statusCombo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = ModernUi.Font(9.2f), Enabled = !IsResident };
-        statusCombo.Items.AddRange(new object[] { "Tất cả", "Đang ở", "Trống", "Cho thuê", "Nợ phí / Bảo trì" });
+        var statusCombo = ModernUi.ComboBox(new[] { "Tất cả", "Đang ở", "Trống", "Cho thuê", "Nợ phí / Bảo trì" }, 165);
+        statusCombo.Font = ModernUi.Font(9.2f);
+        statusCombo.Enabled = !IsResident;
         statusCombo.SelectedIndex = IsMaintenanceStaff ? 4 : 0;
         statusCombo.SetBounds(206, 30, 165, 30);
         toolbar.Controls.Add(statusCombo);
@@ -168,7 +171,7 @@ public partial class FrmMainDashboard
                     floorRow.Width = w;
                     floorRow.Padding = new Padding(10);
 
-                    var floorTag = ModernUi.Label($"Tầng {floorGroup.Key}", 9.5f, FontStyle.Bold, ModernUi.Navy);
+                    var floorTag = ModernUi.Label($"Tầng {floorGroup.Key}", 9.5f, FontStyle.Bold, ModernUi.Heading);
                     floorTag.SetBounds(12, 12, 74, 64);
                     floorTag.TextAlign = ContentAlignment.MiddleCenter;
                     floorRow.Controls.Add(floorTag);
@@ -436,7 +439,8 @@ public partial class FrmMainDashboard
             BackColor = ModernUi.Surface
         };
 
-        var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = ModernUi.Font(9.5f) };
+        var combo = ModernUi.ComboBox(Array.Empty<string>(), 280);
+        combo.Font = ModernUi.Font(9.5f);
         combo.Items.AddRange(new object[]
         {
             new UiComboItem("Trống (Empty)", "Empty"),

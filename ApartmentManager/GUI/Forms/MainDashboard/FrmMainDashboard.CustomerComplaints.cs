@@ -398,7 +398,7 @@ public partial class FrmMainDashboard
         code.SetBounds(18, 42, parent.Width - 36, 24);
         parent.Controls.Add(code);
 
-        var title = ModernUi.Label(GetDynamicString(complaint, "Title"), 11.4f, FontStyle.Bold, ModernUi.Navy);
+        var title = ModernUi.Label(GetDynamicString(complaint, "Title"), 11.4f, FontStyle.Bold, ModernUi.Heading);
         title.SetBounds(18, 70, parent.Width - 36, 48);
         title.AutoEllipsis = true;
         parent.Controls.Add(title);
@@ -425,6 +425,9 @@ public partial class FrmMainDashboard
             Size = new Size(parent.Width - 36, 72),
             Multiline = true,
             ReadOnly = true,
+            BackColor = ThemeManager.InputBack,
+            ForeColor = ModernUi.Text,
+            BorderStyle = BorderStyle.FixedSingle,
             Font = ModernUi.Font(8.7f),
             ScrollBars = ScrollBars.Vertical
         };
@@ -446,6 +449,9 @@ public partial class FrmMainDashboard
             Location = new Point(18, 452),
             Size = new Size(parent.Width - 36, 74),
             Multiline = true,
+            BackColor = ThemeManager.InputBack,
+            ForeColor = ModernUi.Text,
+            BorderStyle = BorderStyle.FixedSingle,
             Font = ModernUi.Font(8.7f),
             ScrollBars = ScrollBars.Vertical
         };

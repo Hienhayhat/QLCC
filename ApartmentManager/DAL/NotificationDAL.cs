@@ -302,7 +302,7 @@ public class NotificationDAL
         {
             const string query = @"
                 UPDATE Notifications
-                SET IsRead = 1, ReadAt = GETDATE()
+                SET IsRead = 1, ReadAt = GETDATE(), UpdatedAt = GETDATE()
                 WHERE UserID = @UserID AND IsRead = 0
             ";
 
@@ -322,6 +322,67 @@ public class NotificationDAL
         catch (Exception ex)
         {
             Log.Error(ex, "Error marking all notifications as read for user: {UserID}", userID);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Mark a specific set of notifications as read in a single database connection.
+    /// </summary>
+    public static bool MarkMultipleAsRead(IEnumerable<int> notificationIDs)
+    {
+        if (notificationIDs == null)
+        {
+            return false;
+        }
+
+        var idList = new List<int>();
+        foreach (int id in notificationIDs)
+        {
+            if (id > 0)
+            {
+                idList.Add(id);
+            }
+        }
+
+        if (idList.Count == 0)
+        {
+            return true;
+        }
+
+        try
+        {
+            const string query = @"
+                UPDATE Notifications
+                SET IsRead = 1, ReadAt = GETDATE(), UpdatedAt = GETDATE()
+                WHERE NotificationID = @NotificationID AND IsRead = 0
+            ";
+
+            using (var connection = DatabaseHelper.CreateConnection())
+            {
+                connection.Open();
+                using (var transaction = connection.BeginTransaction())
+                {
+                    using (var command = new SqlCommand(query, connection, transaction))
+                    {
+                        var param = command.Parameters.Add("@NotificationID", System.Data.SqlDbType.Int);
+                        foreach (int id in idList)
+                        {
+                            param.Value = id;
+                            command.ExecuteNonQuery();
+                        }
+                    }
+
+                    transaction.Commit();
+                }
+            }
+
+            Log.Information("Marked {Count} notifications as read", idList.Count);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Error marking multiple notifications as read");
             return false;
         }
     }

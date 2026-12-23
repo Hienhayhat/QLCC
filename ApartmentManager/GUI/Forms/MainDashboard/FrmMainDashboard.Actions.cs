@@ -95,7 +95,10 @@ public partial class FrmMainDashboard
         var menu = new ContextMenuStrip
         {
             ShowImageMargin = false,
-            Font = new Font("Segoe UI", 9.2f, FontStyle.Regular)
+            BackColor = ModernUi.Card,
+            ForeColor = ModernUi.Text,
+            Font = new Font("Segoe UI", 9.2f, FontStyle.Regular),
+            Renderer = new ModernMenuRenderer()
         };
 
         _quickActionMenu = menu;
@@ -105,6 +108,7 @@ public partial class FrmMainDashboard
         var titleItem = new ToolStripMenuItem("Thông báo gần đây")
         {
             Enabled = false,
+            ForeColor = ModernUi.Muted,
             Font = new Font("Segoe UI", 9.4f, FontStyle.Bold)
         };
         menu.Items.Add(titleItem);
@@ -117,6 +121,7 @@ public partial class FrmMainDashboard
             var item = new ToolStripMenuItem(caption)
             {
                 AutoToolTip = true,
+                ForeColor = ModernUi.Text,
                 ToolTipText = BuildNotificationTooltip(notification)
             };
 
@@ -145,12 +150,12 @@ public partial class FrmMainDashboard
 
         menu.Items.Add(new ToolStripSeparator());
 
-        var viewAllItem = new ToolStripMenuItem("Xem tất cả thông báo");
+        var viewAllItem = new ToolStripMenuItem("Xem tất cả thông báo") { ForeColor = ModernUi.AccentTitle };
         viewAllItem.Text = "Xem tất cả thông báo";
-        viewAllItem.Click += (_, _) => ShowNotificationListPopup();
+        viewAllItem.Click += (_, _) => Navigate("notifications");
         menu.Items.Add(viewAllItem);
 
-        var markAllReadItem = new ToolStripMenuItem("Đánh dấu đã đọc");
+        var markAllReadItem = new ToolStripMenuItem("Đánh dấu đã đọc") { ForeColor = ModernUi.Text };
         markAllReadItem.Text = "Đánh dấu đã đọc";
         markAllReadItem.Click += (_, _) =>
         {
@@ -221,7 +226,7 @@ public partial class FrmMainDashboard
             FlowDirection = FlowDirection.TopDown,
             WrapContents = false,
             AutoScroll = true,
-            BackColor = Color.White,
+            BackColor = ModernUi.Card,
             Padding = new Padding(10)
         };
         list.HorizontalScroll.Enabled = false;
@@ -242,8 +247,8 @@ public partial class FrmMainDashboard
                 var row = new RoundedPanel
                 {
                     Radius = 8,
-                    BorderColor = Color.FromArgb(226, 232, 240),
-                    BackColor = notification.IsRead ? Color.White : Color.FromArgb(239, 246, 255),
+                    BorderColor = ModernUi.Border,
+                    BackColor = notification.IsRead ? ModernUi.Card : ModernUi.LightBlue,
                     Size = new Size(506, 58),
                     Margin = new Padding(0, 0, 0, 8),
                     Cursor = Cursors.Hand
@@ -316,7 +321,8 @@ public partial class FrmMainDashboard
         var menu = new ContextMenuStrip
         {
             ShowImageMargin = false,
-            BackColor = Color.White,
+            BackColor = ModernUi.Card,
+            ForeColor = ModernUi.Text,
             Padding = new Padding(4, 6, 4, 6),
             Font = new Font("Segoe UI", 9.4f, FontStyle.Regular),
             Renderer = new ModernMenuRenderer()
@@ -370,16 +376,29 @@ public partial class FrmMainDashboard
 
     private sealed class ModernMenuRenderer : ToolStripProfessionalRenderer
     {
+        protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
+        {
+            using var brush = new SolidBrush(ModernUi.Card);
+            e.Graphics.FillRectangle(brush, e.AffectedBounds);
+        }
+
         protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
         {
             using var pen = new Pen(ModernUi.Border);
             e.Graphics.DrawRectangle(pen, 0, 0, e.AffectedBounds.Width - 1, e.AffectedBounds.Height - 1);
         }
 
+        protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)
+        {
+            using var pen = new Pen(ModernUi.Border);
+            int y = e.Item.Height / 2;
+            e.Graphics.DrawLine(pen, 8, y, e.Item.Width - 8, y);
+        }
+
         protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
         {
             var rect = new Rectangle(4, 1, e.Item.Width - 8, e.Item.Height - 2);
-            if (e.Item.Selected)
+            if (e.Item.Selected && e.Item.Enabled)
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 using var path = new GraphicsPath();
@@ -394,8 +413,8 @@ public partial class FrmMainDashboard
             }
             else
             {
-                using var brush = new SolidBrush(Color.White);
-                e.Graphics.FillRectangle(brush, e.Item.ContentRectangle);
+                using var brush = new SolidBrush(ModernUi.Card);
+                e.Graphics.FillRectangle(brush, new Rectangle(Point.Empty, e.Item.Size));
             }
         }
     }
@@ -852,19 +871,25 @@ END";
 
     private void MarkAllNotificationsAsRead()
     {
-        if (_session?.UserID > 0)
+        var visibleUnreadIds = GetHeaderNotifications()
+            .Where(n => n.NotificationID > 0 && !n.IsRead)
+            .Select(n => n.NotificationID)
+            .ToList();
+
+        if (visibleUnreadIds.Count > 0)
+        {
+            NotificationDAL.MarkMultipleAsRead(visibleUnreadIds);
+        }
+        else if (_session?.UserID > 0)
         {
             NotificationDAL.MarkAllAsRead(_session.UserID);
         }
-        else
-        {
-            foreach (var notification in GetHeaderNotifications().Where(n => n.NotificationID > 0))
-            {
-                NotificationDAL.MarkAsRead(notification.NotificationID);
-            }
-        }
 
         UpdateHeaderNotificationBadge();
+        if (string.Equals(_activePage, "notifications", StringComparison.OrdinalIgnoreCase))
+        {
+            ReloadCurrentPage();
+        }
     }
 
     private void UpdateHeaderNotificationBadge()
@@ -969,6 +994,8 @@ END";
             FormBorderStyle = FormBorderStyle.FixedDialog,
             MaximizeBox = false,
             MinimizeBox = false,
+            BackColor = ModernUi.Surface,
+            ForeColor = ModernUi.Text,
             ClientSize = new Size(420, 250)
         };
 
@@ -977,12 +1004,10 @@ END";
         lblCurrent.Size = new Size(160, 24);
         dialog.Controls.Add(lblCurrent);
 
-        var txtCurrent = new TextBox
-        {
-            Location = new Point(24, 48),
-            Size = new Size(372, 27),
-            UseSystemPasswordChar = true
-        };
+        var txtCurrent = ModernUi.TextBox("Nhập mật khẩu hiện tại", 372);
+        txtCurrent.Location = new Point(24, 48);
+        txtCurrent.Height = 27;
+        txtCurrent.UseSystemPasswordChar = true;
         dialog.Controls.Add(txtCurrent);
 
         var lblNew = ModernUi.Label("Mật khẩu mới", 9f, FontStyle.Bold, ModernUi.Text);
@@ -990,12 +1015,10 @@ END";
         lblNew.Size = new Size(160, 24);
         dialog.Controls.Add(lblNew);
 
-        var txtNew = new TextBox
-        {
-            Location = new Point(24, 108),
-            Size = new Size(372, 27),
-            UseSystemPasswordChar = true
-        };
+        var txtNew = ModernUi.TextBox("Nhập mật khẩu mới", 372);
+        txtNew.Location = new Point(24, 108);
+        txtNew.Height = 27;
+        txtNew.UseSystemPasswordChar = true;
         dialog.Controls.Add(txtNew);
 
         var lblConfirm = ModernUi.Label("Xác nhận mật khẩu mới", 9f, FontStyle.Bold, ModernUi.Text);
@@ -1003,12 +1026,10 @@ END";
         lblConfirm.Size = new Size(180, 24);
         dialog.Controls.Add(lblConfirm);
 
-        var txtConfirm = new TextBox
-        {
-            Location = new Point(24, 168),
-            Size = new Size(372, 27),
-            UseSystemPasswordChar = true
-        };
+        var txtConfirm = ModernUi.TextBox("Nhập lại mật khẩu mới", 372);
+        txtConfirm.Location = new Point(24, 168);
+        txtConfirm.Height = 27;
+        txtConfirm.UseSystemPasswordChar = true;
         dialog.Controls.Add(txtConfirm);
 
         var btnSave = ModernUi.Button("Lưu", ModernUi.Blue, 100, 34);

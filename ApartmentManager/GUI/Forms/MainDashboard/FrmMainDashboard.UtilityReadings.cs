@@ -7,6 +7,7 @@ using System.Windows.Forms;
 using ApartmentManager.BLL;
 using ApartmentManager.DAL;
 using ApartmentManager.DTO;
+using ApartmentManager.Utilities;
 
 namespace ApartmentManager.GUI.Forms;
 
@@ -50,7 +51,8 @@ public partial class FrmMainDashboard
         buildingLabel.SetBounds(14, 10, 150, 18);
         filterCard.Controls.Add(buildingLabel);
 
-        var buildingCombo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = ModernUi.Font(9.2f) };
+        var buildingCombo = ModernUi.ComboBox(Array.Empty<string>(), 170);
+        buildingCombo.Font = ModernUi.Font(9.2f);
         buildingCombo.Items.Add(new UiComboItem("Tất cả tòa nhà", 0));
         foreach (var b in buildings)
         {
@@ -64,7 +66,8 @@ public partial class FrmMainDashboard
         floorLabel.SetBounds(196, 10, 100, 18);
         filterCard.Controls.Add(floorLabel);
 
-        var floorCombo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = ModernUi.Font(9.2f) };
+        var floorCombo = ModernUi.ComboBox(Array.Empty<string>(), 115);
+        floorCombo.Font = ModernUi.Font(9.2f);
         floorCombo.Items.Add(new UiComboItem("Tất cả tầng", 0));
         foreach (int f in floorNumbers)
         {
@@ -78,7 +81,8 @@ public partial class FrmMainDashboard
         serviceLabel.SetBounds(323, 10, 120, 18);
         filterCard.Controls.Add(serviceLabel);
 
-        var serviceCombo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = ModernUi.Font(9.2f) };
+        var serviceCombo = ModernUi.ComboBox(Array.Empty<string>(), 140);
+        serviceCombo.Font = ModernUi.Font(9.2f);
         serviceCombo.Items.Add(new UiComboItem("⚡ Điện (kWh)", "Electricity"));
         serviceCombo.Items.Add(new UiComboItem("💧 Nước (m³)", "Water"));
         serviceCombo.SelectedIndex = 0;
@@ -89,7 +93,15 @@ public partial class FrmMainDashboard
         monthLabel.SetBounds(475, 10, 70, 18);
         filterCard.Controls.Add(monthLabel);
 
-        var monthNum = new NumericUpDown { Minimum = 1, Maximum = 12, Value = DateTime.Now.Month, Font = ModernUi.Font(9.2f) };
+        var monthNum = new NumericUpDown
+        {
+            Minimum = 1,
+            Maximum = 12,
+            Value = DateTime.Now.Month,
+            Font = ModernUi.Font(9.2f),
+            BackColor = ThemeManager.InputBack,
+            ForeColor = ModernUi.Text
+        };
         monthNum.SetBounds(475, 30, 76, 30);
         filterCard.Controls.Add(monthNum);
 
@@ -97,7 +109,15 @@ public partial class FrmMainDashboard
         yearLabel.SetBounds(563, 10, 80, 18);
         filterCard.Controls.Add(yearLabel);
 
-        var yearNum = new NumericUpDown { Minimum = 2020, Maximum = DateTime.Now.Year + 2, Value = DateTime.Now.Year, Font = ModernUi.Font(9.2f) };
+        var yearNum = new NumericUpDown
+        {
+            Minimum = 2020,
+            Maximum = DateTime.Now.Year + 2,
+            Value = DateTime.Now.Year,
+            Font = ModernUi.Font(9.2f),
+            BackColor = ThemeManager.InputBack,
+            ForeColor = ModernUi.Text
+        };
         yearNum.SetBounds(563, 30, 86, 30);
         filterCard.Controls.Add(yearNum);
 
@@ -669,7 +689,7 @@ public partial class FrmMainDashboard
             readings.Count > 0
                 ? $"Lịch sử chỉ số Điện – Nước của căn hộ {readings[0].ApartmentCode} ({readings.Count} bản ghi — chỉ xem)."
                 : "Chưa có bản ghi chỉ số Điện – Nước nào cho căn hộ của bạn.",
-            9.6f, FontStyle.Bold, ModernUi.Navy);
+            9.6f, FontStyle.Bold, ModernUi.Heading);
         infoLabel.SetBounds(16, 18, w - 32, 30);
         infoCard.Controls.Add(infoLabel);
         page.Controls.Add(infoCard);

@@ -34,26 +34,23 @@ public partial class FrmMainDashboard
 
         var badgeSummary = ModernUi.Label(
             $"🔔 Tổng cảnh báo: {alerts.Count}   •   💳 Hóa đơn: {invCount}   •   📄 Hợp đồng (30 ngày): {conCount}   •   🔧 Bảo trì: {mntCount}   •   🔴 Khẩn / Quá hạn: {urgentCount}",
-            9.6f, FontStyle.Bold, urgentCount > 0 ? ModernUi.Red : ModernUi.Navy);
+            9.6f, FontStyle.Bold, urgentCount > 0 ? ModernUi.Red : ModernUi.Heading);
         badgeSummary.SetBounds(16, 14, w - 32, 26);
         topCard.Controls.Add(badgeSummary);
 
-        var categoryFilter = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = ModernUi.Font(9.2f) };
-        categoryFilter.Items.AddRange(new object[] { "Tất cả danh mục", "Hóa đơn", "Hợp đồng", "Bảo trì" });
-        categoryFilter.SelectedIndex = 0;
+        var categoryFilter = ModernUi.ComboBox(new[] { "Tất cả danh mục", "Hóa đơn", "Hợp đồng", "Bảo trì" }, 170);
+        categoryFilter.Font = ModernUi.Font(9.2f);
         categoryFilter.SetBounds(16, 54, 170, 32);
         topCard.Controls.Add(categoryFilter);
 
-        var priorityFilter = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = ModernUi.Font(9.2f) };
-        priorityFilter.Items.AddRange(new object[] { "Tất cả mức độ", "Quá hạn / Khẩn", "Sắp đến hạn" });
-        priorityFilter.SelectedIndex = 0;
+        var priorityFilter = ModernUi.ComboBox(new[] { "Tất cả mức độ", "Quá hạn / Khẩn", "Sắp đến hạn" }, 165);
+        priorityFilter.Font = ModernUi.Font(9.2f);
         priorityFilter.SetBounds(198, 54, 165, 32);
         topCard.Controls.Add(priorityFilter);
 
-        var emailStatusLbl = ModernUi.Label("", 8.6f, FontStyle.Bold, ModernUi.Blue);
-        emailStatusLbl.SetBounds(376, 58, Math.Max(160, w - 820), 24);
+        var emailStatusLbl = ModernUi.Label("", 8.6f, FontStyle.Bold, ModernUi.AccentTitle);
         emailStatusLbl.AutoEllipsis = true;
-        topCard.Controls.Add(emailStatusLbl);
+        int statusRightLimit = w - 16;
 
         if (canScanOrEmail)
         {
@@ -100,7 +97,13 @@ public partial class FrmMainDashboard
                 RenderAlertsCenter();
             };
             topCard.Controls.Add(scanNowBtn);
+            statusRightLimit = scanNowBtn.Left - 12;
         }
+
+        int statusWidth = Math.Max(0, statusRightLimit - 376);
+        emailStatusLbl.SetBounds(376, 58, statusWidth, 24);
+        emailStatusLbl.Visible = statusWidth >= 40;
+        topCard.Controls.Add(emailStatusLbl);
 
         y += 122;
 

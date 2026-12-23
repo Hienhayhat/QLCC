@@ -107,7 +107,7 @@ public partial class FrmMainDashboard
         {
             Location = new Point(12, 42),
             Size = new Size(detail.Width - 24, detail.Height - 54),
-            BackColor = Color.White
+            BackColor = ModernUi.Card
         };
         detail.Controls.Add(detailBody);
         page.Controls.Add(detail);
@@ -639,7 +639,7 @@ public partial class FrmMainDashboard
         {
             Location = new Point(12, 42),
             Size = new Size(detail.Width - 24, detail.Height - 54),
-            BackColor = Color.White
+            BackColor = ModernUi.Card
         };
         detail.Controls.Add(detailBody);
         page.Controls.Add(detail);

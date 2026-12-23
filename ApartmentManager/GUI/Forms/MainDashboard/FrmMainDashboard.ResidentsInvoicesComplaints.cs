@@ -90,7 +90,7 @@ public partial class FrmMainDashboard
         list.Controls.Add(listHint);
         var residentPager = AddPaginationControls(list, 18, 456, list.Width - 270, 454, list.Width - 80, 454, list.Width - 300);
         residentPager.SummaryLabel.Font = ModernUi.Font(9.1f, FontStyle.Bold);
-        residentPager.SummaryLabel.ForeColor = ModernUi.Navy;
+        residentPager.SummaryLabel.ForeColor = ModernUi.Heading;
         residentPager.PageButton.Font = ModernUi.Font(9.2f, FontStyle.Bold);
         residentPager.FirstButton.Font = ModernUi.Font(9.5f, FontStyle.Bold);
         residentPager.PreviousButton.Font = ModernUi.Font(9.5f, FontStyle.Bold);
@@ -1583,7 +1583,7 @@ list.Controls.Add(grid);
         int rightX = 386;
         int rightW = Math.Max(306, dialog.ClientSize.Width - rightX - 18);
 
-        var title = ModernUi.Label($"{InvoiceCode(invoice)} - Căn hộ {Display(invoice.ApartmentCode)}", 10.2f, FontStyle.Bold, ModernUi.Navy);
+        var title = ModernUi.Label($"{InvoiceCode(invoice)} - Căn hộ {Display(invoice.ApartmentCode)}", 10.2f, FontStyle.Bold, ModernUi.Heading);
         title.SetBounds(leftX, 16, dialog.ClientSize.Width - 36, 24);
         dialog.Controls.Add(title);
 
@@ -2013,7 +2013,7 @@ list.Controls.Add(grid);
         card.Padding = new Padding(18);
         dialog.Controls.Add(card);
 
-        var title = ModernUi.Label("Tạo hóa đơn hàng loạt cho căn hộ đang ở", 11f, FontStyle.Bold, ModernUi.Navy);
+        var title = ModernUi.Label("Tạo hóa đơn hàng loạt cho căn hộ đang ở", 11f, FontStyle.Bold, ModernUi.Heading);
         title.SetBounds(16, 12, 380, 24);
         card.Controls.Add(title);
 

@@ -107,7 +107,7 @@ public partial class FrmMainDashboard
         {
             Location = new Point(12, 42),
             Size = new Size(detail.Width - 24, detail.Height - 54),
-            BackColor = Color.White
+            BackColor = ModernUi.Card
         };
         detail.Controls.Add(detailBody);
         page.Controls.Add(detail);
@@ -359,7 +359,7 @@ public partial class FrmMainDashboard
                 return;
             }
 
-            var code = ModernUi.Label(isNew ? "Phiếu mới" : VisitorCode(selectedVisitor), 13f, FontStyle.Bold, ModernUi.Navy);
+            var code = ModernUi.Label(isNew ? "Phiếu mới" : VisitorCode(selectedVisitor), 13f, FontStyle.Bold, ModernUi.Heading);
             code.SetBounds(4, 2, Math.Max(130, detailBody.Width - 170), 30);
             detailBody.Controls.Add(code);
 
@@ -849,7 +849,7 @@ public partial class FrmMainDashboard
         {
             Location = new Point(12, 42),
             Size = new Size(detail.Width - 24, detail.Height - 54),
-            BackColor = Color.White
+            BackColor = ModernUi.Card
         };
         detail.Controls.Add(detailBody);
         page.Controls.Add(detail);

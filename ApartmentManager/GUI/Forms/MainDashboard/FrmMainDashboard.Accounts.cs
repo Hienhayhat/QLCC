@@ -1294,7 +1294,7 @@ public partial class FrmMainDashboard
         }
 
         var summaryCard = CreateProfileCard();
-        var nameLabel = ModernUi.Label(displayName, 20f, FontStyle.Bold, ModernUi.Navy);
+        var nameLabel = ModernUi.Label(displayName, 20f, FontStyle.Bold, ModernUi.Heading);
         nameLabel.AutoEllipsis = true;
         summaryCard.Controls.Add(nameLabel);
 
@@ -1312,8 +1312,8 @@ public partial class FrmMainDashboard
         var statusBadge = new RoundedPanel
         {
             Radius = 6,
-            BackColor = Color.FromArgb(232, 248, 237),
-            BorderColor = Color.FromArgb(169, 220, 184),
+            BackColor = ThemeManager.IsDarkMode ? Color.FromArgb(20, 60, 36) : Color.FromArgb(232, 248, 237),
+            BorderColor = ThemeManager.IsDarkMode ? Color.FromArgb(34, 110, 62) : Color.FromArgb(169, 220, 184),
             Padding = Padding.Empty
         };
         var statusDot = ModernUi.Label("●", 9f, FontStyle.Bold, ModernUi.Green);
@@ -1390,8 +1390,8 @@ public partial class FrmMainDashboard
     private static RoundedPanel CreateProfileCard()
     {
         var card = ModernUi.CardPanel(12);
-        card.BorderColor = Color.FromArgb(223, 231, 242);
-        card.BackColor = Color.White;
+        card.BorderColor = ModernUi.Border;
+        card.BackColor = ModernUi.Card;
         card.Padding = Padding.Empty;
         return card;
     }
@@ -1434,18 +1434,18 @@ public partial class FrmMainDashboard
     {
         var card = CreateProfileCard();
 
-        var titleLabel = ModernUi.Label(title, 13f, FontStyle.Bold, ModernUi.Navy);
+        var titleLabel = ModernUi.Label(title, 13f, FontStyle.Bold, ModernUi.Heading);
         titleLabel.AutoEllipsis = true;
         card.Controls.Add(titleLabel);
 
         var rowControls = new List<(Label Label, Label Value, Panel Divider)>();
         foreach (var row in rows)
         {
-            var label = ModernUi.Label(row.Label, 10f, FontStyle.Regular, ModernUi.Text);
+            var label = ModernUi.Label(row.Label, 10f, FontStyle.Regular, ModernUi.Muted);
             label.AutoEllipsis = true;
             card.Controls.Add(label);
 
-            var value = ModernUi.Label(row.Value, 10f, FontStyle.Regular, ModernUi.Navy);
+            var value = ModernUi.Label(row.Value, 10f, FontStyle.Regular, ModernUi.Text);
             value.AutoEllipsis = false;
             card.Controls.Add(value);
 
@@ -1481,7 +1481,7 @@ public partial class FrmMainDashboard
 
     private void RenderNotificationsPage()
     {
-        var page = BeginPage("Thông báo của tôi", "Cư dân / Thông báo");
+        var page = BeginPage("Thông báo của tôi", IsResident ? "Cư dân / Thông báo" : "Hệ thống / Thông báo");
         page.AutoScroll = true;
 
         int w = PageWorkWidth();
@@ -1489,148 +1489,13 @@ public partial class FrmMainDashboard
         int y = 86;
         int gap = 14;
 
-        int currentUserId = _session?.UserID ?? 0;
-
-        List<NotificationDTO> allNotifications = currentUserId > 0
-            ? NotificationDAL.GetUserNotifications(currentUserId)
-            : new List<NotificationDTO>();
-
-        allNotifications = allNotifications
+        List<NotificationDTO> allNotifications = GetHeaderNotifications()
             .OrderByDescending(n => n.CreatedAt)
             .ToList();
 
         List<NotificationDTO> filteredNotifications = new List<NotificationDTO>();
-        NotificationDTO selectedNotification = null;
+        NotificationDTO? selectedNotification = null;
         string activeFilter = "All";
-
-        List<NotificationDTO> demoNotifications = CreateDemoNotifications();
-
-        List<NotificationDTO> CreateDemoNotifications()
-        {
-            DateTime now = DateTime.Now;
-
-            return new List<NotificationDTO>
-    {
-        new NotificationDTO
-        {
-            NotificationID = -1,
-            UserID = currentUserId,
-            Title = "Hóa đơn tháng 05/2026 đã được phát hành",
-            Message = "Hóa đơn tháng 05/2026 của căn A-0101 đã được phát hành. Vui lòng kiểm tra và thanh toán đúng hạn.",
-            NotificationType = "Payment",
-            Priority = "High",
-            IsRead = false,
-            CreatedAt = now.AddMinutes(-15)
-        },
-        new NotificationDTO
-        {
-            NotificationID = -2,
-            UserID = currentUserId,
-            Title = "Nhắc hạn thanh toán hóa đơn",
-            Message = "Hóa đơn tháng 05/2026 còn 6 ngày đến hạn thanh toán. Vui lòng thanh toán để tránh bị quá hạn.",
-            NotificationType = "Payment",
-            Priority = "Critical",
-            IsRead = false,
-            CreatedAt = now.AddHours(-2)
-        },
-        new NotificationDTO
-        {
-            NotificationID = -3,
-            UserID = currentUserId,
-            Title = "Phản ánh của bạn đã được tiếp nhận",
-            Message = "Ban quản lý đã tiếp nhận phản ánh về đèn hành lang không sáng. Bộ phận kỹ thuật sẽ kiểm tra trong thời gian sớm nhất.",
-            NotificationType = "Complaint",
-            Priority = "Medium",
-            IsRead = false,
-            CreatedAt = now.AddHours(-5)
-        },
-        new NotificationDTO
-        {
-            NotificationID = -4,
-            UserID = currentUserId,
-            Title = "Phản ánh đã chuyển sang trạng thái đang xử lý",
-            Message = "Phản ánh PA260515-001 của bạn đang được xử lý bởi bộ phận kỹ thuật.",
-            NotificationType = "Complaint",
-            Priority = "Medium",
-            IsRead = true,
-            CreatedAt = now.AddDays(-1)
-        },
-        new NotificationDTO
-        {
-            NotificationID = -5,
-            UserID = currentUserId,
-            Title = "Bảo trì thang máy tòa A",
-            Message = "Thang máy tòa A sẽ được bảo trì từ 09:00 đến 11:00 ngày 28/05/2026. Cư dân vui lòng sử dụng thang máy còn lại.",
-            NotificationType = "Maintenance",
-            Priority = "High",
-            IsRead = false,
-            CreatedAt = now.AddDays(-2)
-        },
-        new NotificationDTO
-        {
-            NotificationID = -6,
-            UserID = currentUserId,
-            Title = "Thông báo cắt nước tạm thời",
-            Message = "Khu căn hộ A-0101 có thể bị gián đoạn nước trong khoảng 14:00 - 16:00 để bảo trì đường ống.",
-            NotificationType = "Warning",
-            Priority = "Critical",
-            IsRead = false,
-            CreatedAt = now.AddDays(-3)
-        },
-        new NotificationDTO
-        {
-            NotificationID = -7,
-            UserID = currentUserId,
-            Title = "Cập nhật tiện ích sân thể thao",
-            Message = "Sân thể thao mở cửa từ 06:00 đến 22:00 hằng ngày. Cư dân có thể đăng ký sử dụng tại quầy lễ tân.",
-            NotificationType = "Announcement",
-            Priority = "Low",
-            IsRead = true,
-            CreatedAt = now.AddDays(-4)
-        },
-        new NotificationDTO
-        {
-            NotificationID = -8,
-            UserID = currentUserId,
-            Title = "Thông báo phí gửi xe tháng 05/2026",
-            Message = "Phí gửi xe tháng 05/2026 đã được cập nhật. Vui lòng kiểm tra trong mục Hóa đơn của tôi.",
-            NotificationType = "Payment",
-            Priority = "Medium",
-            IsRead = false,
-            CreatedAt = now.AddDays(-5)
-        },
-        new NotificationDTO
-        {
-            NotificationID = -9,
-            UserID = currentUserId,
-            Title = "Thông báo vệ sinh khu vực chung",
-            Message = "Ban quản lý sẽ tổng vệ sinh khu vực hành lang và thang bộ vào cuối tuần này.",
-            NotificationType = "Announcement",
-            Priority = "Low",
-            IsRead = true,
-            CreatedAt = now.AddDays(-6)
-        },
-        new NotificationDTO
-        {
-            NotificationID = -10,
-            UserID = currentUserId,
-            Title = "Cảnh báo an toàn phòng cháy chữa cháy",
-            Message = "Cư dân vui lòng không để vật dụng cá nhân tại hành lang, cầu thang thoát hiểm và khu vực kỹ thuật.",
-            NotificationType = "Warning",
-            Priority = "Critical",
-            IsRead = false,
-            CreatedAt = now.AddDays(-7)
-        }
-    };
-        }
-
-        List<NotificationDTO> BuildDisplayNotifications()
-        {
-            return allNotifications
-                .Concat(demoNotifications)
-                .OrderByDescending(n => n.CreatedAt)
-                .ToList();
-        }
 
         int statW = Math.Max(200, (w - gap * 3) / 4);
         int statH = 104;
@@ -1821,8 +1686,8 @@ public partial class FrmMainDashboard
 
         void AddStatValue(Control card, string value, string subtitle, Color color)
         {
-            var valueLabel = ModernUi.Label(value, 20f, FontStyle.Bold, color);
-            valueLabel.SetBounds(22, 42, card.Width - 44, 32);
+            var valueLabel = ModernUi.Label(value, 18f, FontStyle.Bold, color);
+            valueLabel.SetBounds(20, 36, card.Width - 40, 36);
             valueLabel.TextAlign = ContentAlignment.MiddleCenter;
             card.Controls.Add(valueLabel);
 
@@ -1867,9 +1732,9 @@ public partial class FrmMainDashboard
             void Apply(Button button, string key)
             {
                 bool active = activeFilter == key;
-                button.BackColor = active ? ModernUi.Blue : Color.White;
-                button.ForeColor = active ? Color.White : ModernUi.Blue;
-                button.FlatAppearance.BorderColor = active ? ModernUi.Blue : Color.FromArgb(203, 213, 225);
+                button.BackColor = active ? ModernUi.Blue : ModernUi.Card;
+                button.ForeColor = active ? Color.White : ModernUi.AccentTitle;
+                button.FlatAppearance.BorderColor = active ? ModernUi.Blue : ModernUi.Border;
             }
 
             Apply(filterAll, "All");
@@ -1880,11 +1745,11 @@ public partial class FrmMainDashboard
             Apply(filterSystem, "System");
         }
 
-        void RenderDetail(NotificationDTO notification)
+        void RenderDetail(NotificationDTO? notification)
         {
             detailPanel.Controls.Clear();
 
-            var header = ModernUi.Label("CHI TIẾT THÔNG BÁO", 10f, FontStyle.Bold, ModernUi.Blue);
+            var header = ModernUi.Label("CHI TIẾT THÔNG BÁO", 10f, FontStyle.Bold, ModernUi.AccentTitle);
             header.SetBounds(18, 16, detailPanel.Width - 36, 24);
             detailPanel.Controls.Add(header);
 
@@ -1907,7 +1772,7 @@ public partial class FrmMainDashboard
             readBadge.Size = new Size(96, 26);
             detailPanel.Controls.Add(readBadge);
 
-            var title = ModernUi.Label(GetTitle(notification), 11.2f, FontStyle.Bold, ModernUi.Navy);
+            var title = ModernUi.Label(GetTitle(notification), 11.2f, FontStyle.Bold, ModernUi.Heading);
             title.SetBounds(18, 92, detailPanel.Width - 36, 52);
             title.AutoEllipsis = true;
             detailPanel.Controls.Add(title);
@@ -1926,6 +1791,9 @@ public partial class FrmMainDashboard
                 Multiline = true,
                 ReadOnly = true,
                 ScrollBars = ScrollBars.Vertical,
+                BackColor = ThemeManager.InputBack,
+                ForeColor = ModernUi.Text,
+                BorderStyle = BorderStyle.FixedSingle,
                 Font = ModernUi.Font(9f),
                 Location = new Point(18, 208),
                 Size = new Size(detailPanel.Width - 36, 150)
@@ -1962,26 +1830,13 @@ public partial class FrmMainDashboard
 
             markRead.Click += (_, _) =>
             {
-                if (notification.NotificationID > 0)
+                if (!NotificationDAL.MarkAsRead(notification.NotificationID))
                 {
-                    NotificationDAL.MarkAsRead(notification.NotificationID);
-                }
-                else
-                {
-                    var demo = demoNotifications.FirstOrDefault(n => n.NotificationID == notification.NotificationID);
-                    if (demo != null)
-                    {
-                        demo.IsRead = true;
-                    }
+                    MessageBox.Show(this, "Không thể cập nhật trạng thái thông báo trong cơ sở dữ liệu.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
                 }
 
-                MessageBox.Show(
-                    this,
-                    "Đã đánh dấu thông báo này là đã đọc.",
-                    "Thông báo",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
-
+                UpdateHeaderNotificationBadge();
                 ReloadNotifications(notification.NotificationID);
             };
 
@@ -1999,24 +1854,14 @@ public partial class FrmMainDashboard
                     return;
                 }
 
-                if (notification.NotificationID > 0)
+                if (!NotificationDAL.DeleteNotification(notification.NotificationID))
                 {
-                    NotificationDAL.DeleteNotification(notification.NotificationID);
-                }
-                else
-                {
-                    demoNotifications.RemoveAll(n => n.NotificationID == notification.NotificationID);
+                    MessageBox.Show(this, "Không thể xóa thông báo trong cơ sở dữ liệu.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
                 }
 
                 selectedNotification = null;
-
-                MessageBox.Show(
-                    this,
-                    "Đã xóa thông báo.",
-                    "Thông báo",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
-
+                UpdateHeaderNotificationBadge();
                 ReloadNotifications();
             };
 
@@ -2030,13 +1875,9 @@ public partial class FrmMainDashboard
 
         void ReloadNotifications(int? selectedId = null)
         {
-            allNotifications = currentUserId > 0
-                ? NotificationDAL.GetUserNotifications(currentUserId)
-                    .OrderByDescending(n => n.CreatedAt)
-                    .ToList()
-                : new List<NotificationDTO>();
-
-            allNotifications = BuildDisplayNotifications();
+            allNotifications = GetHeaderNotifications()
+                .OrderByDescending(n => n.CreatedAt)
+                .ToList();
 
             filteredNotifications = allNotifications
                 .Where(MatchFilter)
@@ -2044,7 +1885,7 @@ public partial class FrmMainDashboard
 
             SetGridData(grid, gridColumns, RowsOrEmpty(filteredNotifications, gridColumns.Length, (n, _) => new object[]
             {
-            $"TB{n.NotificationID:00000}",
+            $"TB-{n.NotificationID:00000}",
             GetTitle(n),
             GetTypeText(n),
             DateTimeText(n.CreatedAt),
@@ -2113,14 +1954,20 @@ public partial class FrmMainDashboard
 
         markAllRead.Click += (_, _) =>
         {
-            if (currentUserId <= 0)
+            var unreadIds = allNotifications
+                .Where(n => n.NotificationID > 0 && !n.IsRead)
+                .Select(n => n.NotificationID)
+                .ToList();
+
+            if (unreadIds.Count == 0)
             {
+                MessageBox.Show(this, "Tất cả thông báo đều đã được đọc.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
             DialogResult confirm = MessageBox.Show(
                 this,
-                "Bạn có muốn đánh dấu toàn bộ thông báo là đã đọc không?",
+                $"Bạn có muốn đánh dấu toàn bộ {unreadIds.Count} thông báo chưa đọc là đã đọc không?",
                 "Đánh dấu toàn bộ đã đọc",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
@@ -2130,25 +1977,19 @@ public partial class FrmMainDashboard
                 return;
             }
 
-            NotificationDAL.MarkAllAsRead(currentUserId);
-
-            foreach (var demo in demoNotifications)
+            if (!NotificationDAL.MarkMultipleAsRead(unreadIds))
             {
-                demo.IsRead = true;
+                MessageBox.Show(this, "Không thể cập nhật thông báo trong cơ sở dữ liệu.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
 
-            MessageBox.Show(
-                this,
-                "Đã đánh dấu toàn bộ thông báo là đã đọc.",
-                "Thông báo",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-
+            UpdateHeaderNotificationBadge();
             ReloadNotifications(selectedNotification?.NotificationID);
         };
 
         refresh.Click += (_, _) =>
         {
+            UpdateHeaderNotificationBadge();
             ReloadNotifications(selectedNotification?.NotificationID);
         };
 
@@ -2172,24 +2013,14 @@ public partial class FrmMainDashboard
                 return;
             }
 
-            if (selectedNotification.NotificationID > 0)
+            if (!NotificationDAL.DeleteNotification(selectedNotification.NotificationID))
             {
-                NotificationDAL.DeleteNotification(selectedNotification.NotificationID);
-            }
-            else
-            {
-                demoNotifications.RemoveAll(n => n.NotificationID == selectedNotification.NotificationID);
+                MessageBox.Show(this, "Không thể xóa thông báo trong cơ sở dữ liệu.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
 
             selectedNotification = null;
-
-            MessageBox.Show(
-                this,
-                "Đã xóa thông báo.",
-                "Thông báo",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-
+            UpdateHeaderNotificationBadge();
             ReloadNotifications();
         };
 
